@@ -116,6 +116,13 @@ function applyViewMode(key) {
   renderBooks();
 }
 
+document.querySelectorAll('#colorThemeOptions .color-swatch-btn').forEach((btn) => {
+  btn.addEventListener('click', () => applyColorTheme(btn.dataset.theme));
+});
+document.querySelectorAll('#viewModeOptions .view-option-btn').forEach((btn) => {
+  btn.addEventListener('click', () => applyViewMode(btn.dataset.view));
+});
+
 // ============================================================
 // 인증 (로그인 / 회원가입 / 로그아웃)
 // ============================================================
