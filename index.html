@@ -347,15 +347,27 @@
         </div>
       </div>
 
-      <!-- 질문들 탭 -->
+      <!-- 질문들 탭 (좋은 문구/아이디어/적용할 점/생각해볼 점 중에서 연결) -->
       <div id="tab-questions" class="tab-content detail-tab" style="display: none;" data-type="questions">
         <div style="display: grid; gap: 1.5rem;">
           <div>
-            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">책 선택</label>
-            <select id="select-questions" class="detail-select" style="width: 100%;">
-              <option value="">-- 책을 선택해주세요 --</option>
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">무엇에 대한 질문인가요?</label>
+            <select id="select-questions-source" class="detail-source-select" style="width: 100%;">
+              <option value="">-- 종류를 선택해주세요 --</option>
+              <option value="quotes">✨ 좋은 문구</option>
+              <option value="ideas">💡 아이디어</option>
+              <option value="apply">💭 적용할 점</option>
+              <option value="thoughts">🤔 생각해볼 점</option>
             </select>
           </div>
+
+          <div id="questions-target-section" style="display: none;">
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">항목 선택</label>
+            <select id="select-questions" class="detail-select" style="width: 100%;">
+              <option value="">-- 선택해주세요 --</option>
+            </select>
+          </div>
+
           <div id="questions-content" style="display: none;">
             <div style="background: var(--primary-light); padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem;">
               <p style="font-size: 13px; color: var(--text-light); margin: 0;" id="questions-book-info"></p>

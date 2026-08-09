@@ -159,6 +159,7 @@ function startListeners() {
     db.collection('ideas').where('ownerUid', '==', uid).onSnapshot((snap) => {
       ideas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderIdeas();
+      refreshQuestionsTargetSelect();
     }, (err) => console.error('ideas listener error', err))
   );
 
@@ -170,10 +171,15 @@ function startListeners() {
         if (details[entry.type]) details[entry.type].push(entry);
       });
       updateAllDetailSelects();
-      ['quotes', 'apply', 'thoughts', 'questions'].forEach((type) => {
+      ['quotes', 'apply', 'thoughts'].forEach((type) => {
         const select = document.getElementById('select-' + type);
         if (select && select.value) renderDetailList(type, select.value);
       });
+      const qSourceSelect = document.getElementById('select-questions-source');
+      const qTargetSelect = document.getElementById('select-questions');
+      if (qSourceSelect?.value && qTargetSelect?.value) {
+        renderDetailList('questions', qTargetSelect.value, qSourceSelect.value);
+      }
     }, (err) => console.error('details listener error', err))
   );
 }
@@ -663,16 +669,47 @@ function quoteLabel(q) {
   return `[${source}] ${preview}`;
 }
 
+// 질문들이 연결될 수 있는 4가지 종류의 항목 목록/표시 이름
+function questionsSourceItems(sourceType) {
+  if (sourceType === 'quotes') return details.quotes;
+  if (sourceType === 'ideas') return ideas;
+  if (sourceType === 'apply') return details.apply;
+  if (sourceType === 'thoughts') return details.thoughts;
+  return [];
+}
+
+function questionsTargetLabel(sourceType, item) {
+  if (sourceType === 'quotes') return quoteLabel(item);
+  if (sourceType === 'ideas') return `💡 ${item.title}`;
+  const icon = sourceType === 'apply' ? '💭' : '🤔';
+  const text = item.text || '';
+  const preview = text.length > 24 ? text.slice(0, 24) + '…' : text;
+  return `${icon} ${preview}`;
+}
+
+// 질문들의 [항목 선택] 드롭다운을 현재 선택된 종류(select-questions-source)에 맞게 새로고침
+function refreshQuestionsTargetSelect() {
+  const sourceSelect = document.getElementById('select-questions-source');
+  const targetSelect = document.getElementById('select-questions');
+  if (!sourceSelect || !targetSelect) return;
+  const sourceType = sourceSelect.value;
+  if (!sourceType) return;
+  const current = targetSelect.value;
+  const items = questionsSourceItems(sourceType);
+  targetSelect.innerHTML = '<option value="">-- 선택해주세요 --</option>' +
+    items.map((it) => `<option value="${it.id}">${escapeHtml(questionsTargetLabel(sourceType, it))}</option>`).join('');
+  targetSelect.value = current;
+}
+
 function updateAllDetailSelects() {
-  // 좋은 문구(책 출처 선택), 질문들 -> 책 목록에서 선택
-  ['quotes', 'questions'].forEach((type) => {
-    const select = document.getElementById('select-' + type);
-    if (!select) return;
-    const current = select.value;
-    select.innerHTML = '<option value="">-- 책을 선택해주세요 --</option>' +
+  // 좋은 문구(책 출처 선택 시) -> 책 목록에서 선택
+  const quotesBookSelect = document.getElementById('select-quotes');
+  if (quotesBookSelect) {
+    const current = quotesBookSelect.value;
+    quotesBookSelect.innerHTML = '<option value="">-- 책을 선택해주세요 --</option>' +
       books.map((b) => `<option value="${b.id}">${escapeHtml(b.title)}</option>`).join('');
-    select.value = current;
-  });
+    quotesBookSelect.value = current;
+  }
 
   // 적용할 점, 생각해볼 점 -> 저장된 좋은 문구 목록에서 선택
   ['apply', 'thoughts'].forEach((type) => {
@@ -683,6 +720,9 @@ function updateAllDetailSelects() {
       details.quotes.map((q) => `<option value="${q.id}">${escapeHtml(quoteLabel(q))}</option>`).join('');
     select.value = current;
   });
+
+  // 질문들 -> 좋은 문구/아이디어/적용할 점/생각해볼 점 중 선택된 종류의 목록 새로고침
+  refreshQuestionsTargetSelect();
 }
 
 document.getElementById('select-quotes-source').addEventListener('change', function () {
@@ -721,16 +761,35 @@ document.getElementById('select-quotes').addEventListener('change', function () 
   }
 });
 
-// 질문들: 책과 연결 (기존 방식 유지)
-document.getElementById('select-questions').addEventListener('change', function () {
-  const bookId = this.value;
+// 질문들: 좋은 문구 / 아이디어 / 적용할 점 / 생각해볼 점 중에서 연결
+document.getElementById('select-questions-source').addEventListener('change', function () {
+  const sourceType = this.value;
+  const targetSection = document.getElementById('questions-target-section');
   const contentDiv = document.getElementById('questions-content');
-  if (bookId) {
-    const book = books.find((b) => b.id === bookId);
-    document.getElementById('questions-book-info').textContent = `${book.title} - ${book.author}`;
+  const targetSelect = document.getElementById('select-questions');
+
+  contentDiv.style.display = 'none';
+  targetSelect.value = '';
+
+  if (!sourceType) {
+    targetSection.style.display = 'none';
+    targetSelect.innerHTML = '<option value="">-- 선택해주세요 --</option>';
+    return;
+  }
+  targetSection.style.display = 'block';
+  refreshQuestionsTargetSelect();
+});
+
+document.getElementById('select-questions').addEventListener('change', function () {
+  const targetId = this.value;
+  const sourceType = document.getElementById('select-questions-source').value;
+  const contentDiv = document.getElementById('questions-content');
+  if (targetId && sourceType) {
+    const item = questionsSourceItems(sourceType).find((it) => it.id === targetId);
+    document.getElementById('questions-book-info').textContent = item ? questionsTargetLabel(sourceType, item) : '';
     document.getElementById('questions-text').value = '';
     contentDiv.style.display = 'block';
-    renderDetailList('questions', bookId);
+    renderDetailList('questions', targetId, sourceType);
   } else {
     contentDiv.style.display = 'none';
   }
@@ -766,6 +825,8 @@ document.querySelectorAll('.detail-save-btn').forEach((btn) => {
 
     let bookId = null;
     let quoteId = null;
+    let linkType = null;
+    let linkId = null;
     let sourceType = null;
     let text;
 
@@ -778,9 +839,10 @@ document.querySelectorAll('.detail-save-btn').forEach((btn) => {
     } else if (type === 'apply' || type === 'thoughts') {
       quoteId = document.getElementById('select-' + type).value;
       text = document.getElementById(type + '-text').value;
-    } else {
-      bookId = document.getElementById('select-' + type).value;
-      text = document.getElementById(type + '-text').value;
+    } else if (type === 'questions') {
+      linkType = document.getElementById('select-questions-source').value;
+      linkId = document.getElementById('select-questions').value;
+      text = document.getElementById('questions-text').value;
     }
 
     if (!text.trim()) {
@@ -792,6 +854,8 @@ document.querySelectorAll('.detail-save-btn').forEach((btn) => {
       type,
       bookId: bookId || null,
       quoteId: quoteId || null,
+      linkType: linkType || null,
+      linkId: linkId || null,
       sourceType: sourceType || null,
       author: (type === 'quotes' && sourceType && sourceType !== 'book') ? (document.getElementById('quotes-author')?.value || '') : null,
       text
@@ -857,10 +921,17 @@ function cancelDetailEdit(type) {
   if (cancelBtn) cancelBtn.style.display = 'none';
 }
 
-function renderDetailList(type, linkId) {
+function renderDetailList(type, linkId, questionsSourceType) {
   const listDiv = document.getElementById(type + '-list');
-  const key = detailLinkKey(type);
-  const entries = details[type].filter((e) => (linkId ? e[key] === linkId : !e[key]));
+  let entries;
+  if (type === 'questions') {
+    entries = details.questions.filter((e) =>
+      linkId ? (e.linkId === linkId && e.linkType === questionsSourceType) : !e.linkId
+    );
+  } else {
+    const key = detailLinkKey(type);
+    entries = details[type].filter((e) => (linkId ? e[key] === linkId : !e[key]));
+  }
 
   if (entries.length === 0) {
     listDiv.innerHTML = '<p style="color: var(--text-light); text-align: center; padding: 1rem;">아직 저장된 기록이 없습니다.</p>';
