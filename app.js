@@ -95,6 +95,8 @@ function applyColorTheme(key) {
   document.documentElement.style.setProperty('--color-accent', t.base);
   document.documentElement.style.setProperty('--color-accent-600', t.mid);
   document.documentElement.style.setProperty('--color-accent-700', t.dark);
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) themeColorMeta.setAttribute('content', t.base);
   colorTheme = key;
   localStorage.setItem('accentTheme', key);
   document.querySelectorAll('#colorThemeOptions .color-swatch-btn').forEach((btn) => {
