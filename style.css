@@ -1,17 +1,25 @@
-/* ===================== 기본 변수 (테마의 기본값) ===================== */
+/* ============================================================
+   독서 다이어리 — Modernist 디자인 시스템
+   flat / red-on-white(기본) / Archivo / 2px rules / zero radius
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap');
+
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", Roboto, sans-serif;
-  --primary-color: #378ADD;
-  --primary-light: #f5f8fc;
-  --primary-border: #d0d0d0;
-  --bg-color: #ffffff;
-  --text-dark: #333;
-  --text-light: #888;
-  --accent-color: #378ADD;
-  --surface-1: #f7f8fa;
-  --surface-2: #ffffff;
-  --border: #e0e0e0;
-  --radius: 8px;
+  --font-heading: 'Archivo', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  --font-body: 'Archivo', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+
+  --color-bg: #f3f2f2;
+  --color-surface: #ffffff;
+  --color-text: #201e1d;
+  --color-divider: #dcd9d5;
+  --color-neutral-200: #e4e2df;
+  --color-neutral-700: #726f6c;
+  --color-danger: #c0392b;
+
+  /* 강조 색상 (설정에서 교체됨) */
+  --color-accent: #ec3013;
+  --color-accent-600: #d12a10;
+  --color-accent-700: #b8230a;
 }
 
 * { box-sizing: border-box; }
@@ -19,107 +27,325 @@
 html, body {
   margin: 0;
   padding: 0;
-  font-family: var(--font-sans);
-  background: var(--bg-color);
-  color: var(--text-dark);
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
 }
 
-body, #app-root { background: var(--bg-color); }
+button, input, select, textarea {
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
 
-input, textarea, select, button {
-  font-family: var(--font-sans);
+img { max-width: 100%; display: block; }
+
+/* ===================== 공통 컴포넌트 ===================== */
+.hr { border: none; border-top: 2px solid var(--color-divider); }
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
   font-size: 14px;
-  padding: 8px 10px;
-  border: 0.5px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  color: var(--text-dark);
+  border: 2px solid var(--color-divider);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.input::placeholder { color: var(--color-neutral-700); }
+.input:focus { outline: none; border-color: var(--color-accent); }
+textarea.input { font-family: var(--font-body); line-height: 1.5; }
+
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text);
+  margin-bottom: 8px;
 }
 
-input:focus, textarea:focus, select:focus {
-  outline: none;
-  border-color: var(--primary-color);
+.btn {
+  border-radius: 0;
+  border: 2px solid var(--color-divider);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+  text-align: center;
 }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--color-accent-600); border-color: var(--color-accent-600); }
+.btn-secondary { background: transparent; border-color: var(--color-divider); color: var(--color-text); }
+.btn-block { width: 100%; }
+.btn-icon { border: none; background: none; padding: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid var(--color-divider);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.tag-accent { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+.tag-outline { background: transparent; border-color: var(--color-divider); color: var(--color-text); }
+.tag-neutral { background: var(--color-neutral-200); border-color: var(--color-neutral-200); color: var(--color-text); }
 
 /* ===================== 로그인 화면 ===================== */
 .auth-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--primary-light, #f5f8fc);
-  padding: 1rem;
+  background: var(--color-bg);
+  padding: 1.25rem;
 }
-
 .auth-box {
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  background: var(--color-surface);
+  border: 2px solid var(--color-divider);
+  border-radius: 0;
   padding: 2.5rem 2rem;
   width: 100%;
   max-width: 380px;
-  text-align: center;
 }
-
-.auth-title { font-size: 22px; margin: 0 0 0.5rem; }
-.auth-sub { font-size: 13px; color: #888; margin: 0 0 1.5rem; }
-
+.auth-title {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+  text-align: left;
+}
+.auth-sub { font-size: 13px; color: var(--color-neutral-700); margin: 0 0 1.75rem; text-align: left; }
 .auth-form { display: grid; gap: 10px; }
 .auth-form input { width: 100%; }
-
 .auth-btn {
-  margin-top: 4px;
-  padding: 10px;
-  background: #378ADD;
-  color: white;
-  border: none;
-  font-weight: 500;
+  margin-top: 6px;
+  padding: 12px;
+  background: var(--color-accent);
+  color: #fff;
+  border: 2px solid var(--color-accent);
+  border-radius: 0;
+  font-weight: 700;
+  font-size: 14px;
   cursor: pointer;
 }
+.auth-btn:hover { background: var(--color-accent-600); border-color: var(--color-accent-600); }
+.auth-error { color: var(--color-danger); font-size: 12px; min-height: 16px; margin: 4px 0 0; text-align: left; }
+.auth-switch { font-size: 13px; color: var(--color-neutral-700); margin-top: 1.5rem; text-align: left; }
+.auth-switch a { color: var(--color-accent); text-decoration: none; font-weight: 600; }
 
-.auth-error { color: #ff6b6b; font-size: 12px; min-height: 16px; margin: 4px 0 0; text-align: left; }
-.auth-switch { font-size: 13px; color: #888; margin-top: 1.25rem; }
-.auth-switch a { color: #378ADD; text-decoration: none; }
+/* ===================== 앱 셸 ===================== */
+#app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--color-bg);
+  position: relative;
+  overflow: hidden;
+}
+@media (min-width: 561px) {
+  body { background: #e9e7e3; }
+  #app-root { border-left: 2px solid var(--color-divider); border-right: 2px solid var(--color-divider); }
+}
 
-/* ===================== 상단 바 ===================== */
-.topbar {
+.screen-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.screen-header {
+  padding: 20px 20px 4px;
+}
+.screen-header.with-back {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.screen-header.with-action {
+  padding: 20px 20px 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-bottom: 0.5px solid var(--border);
-  background: var(--surface-2);
-  position: sticky;
-  top: 0;
-  z-index: 500;
 }
+.screen-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.1;
+  margin: 0;
+}
+.screen-title-sm {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+.screen-subtitle { font-size: 13px; color: var(--color-neutral-700); margin-top: 4px; }
 
-.topbar-title { font-size: 16px; font-weight: 600; }
-
-.topbar-right { display: flex; align-items: center; gap: 10px; }
-
-.user-email { font-size: 12px; color: var(--text-light); }
-
-.icon-btn {
-  padding: 6px 10px;
-  border: 0.5px solid var(--border);
-  background: var(--surface-2);
-  border-radius: var(--radius);
-  font-size: 13px;
-  cursor: pointer;
+/* ===================== 하단 탭바 ===================== */
+.bottom-nav {
+  flex-shrink: 0;
   display: flex;
+  border-top: 2px solid var(--color-divider);
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  background: var(--color-bg);
+}
+.nav-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--color-text);
+  padding: 4px 2px;
+}
+.nav-btn svg { stroke: var(--color-text); }
+.nav-btn.active svg { stroke: var(--color-accent); }
+.nav-btn span { font-size: 9px; color: var(--color-text); }
+.nav-btn.active span { color: var(--color-accent); font-weight: 600; }
+
+/* ===================== 진행 막대 ===================== */
+.progress-track { height: 6px; background: var(--color-neutral-200); }
+.progress-track.sm { height: 5px; }
+.progress-bar { height: 100%; background: var(--color-accent); }
+
+/* ===================== 별점 ===================== */
+.star-row { display: flex; gap: 1px; }
+.star-row.editable { gap: 4px; }
+.star-btn { background: none; border: none; padding: 2px; cursor: pointer; line-height: 0; }
+
+/* ===================== 필터 칩 행 ===================== */
+.chip-row { display: flex; gap: 8px; padding: 0 20px 16px; overflow-x: auto; }
+.chip-row .tag { white-space: nowrap; flex-shrink: 0; }
+
+/* ===================== 책 리스트 ===================== */
+.book-row {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--color-divider);
+  position: relative;
+}
+.book-cover {
+  width: 56px; height: 80px; flex-shrink: 0;
+  background: var(--color-neutral-200);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--color-neutral-700);
+  overflow: hidden;
+}
+.book-cover img { width: 100%; height: 100%; object-fit: cover; }
+.book-row-edit { position: absolute; top: 0; right: 0; }
+.book-title { font-family: var(--font-heading); font-size: 15px; font-weight: 600; color: var(--color-text); }
+.book-author { font-size: 12px; color: var(--color-neutral-700); margin-top: 2px; }
+.book-quote { border-left: 2px solid var(--color-accent); padding-left: 8px; margin-top: 6px; }
+.book-quote-text { font-size: 11.5px; color: var(--color-text); line-height: 1.4; font-style: italic; }
+
+.book-list-col { display: flex; flex-direction: column; gap: 16px; }
+.book-compact-col { display: flex; flex-direction: column; }
+.book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.book-grid-item { position: relative; }
+.book-grid-cover { width: 100%; height: 160px; background: var(--color-neutral-200); display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--color-neutral-700); overflow:hidden; }
+.book-grid-cover img { width:100%;height:100%;object-fit:cover; }
+.book-grid-edit { position: absolute; top: 6px; right: 6px; z-index: 1; background: rgba(255,255,255,0.85); }
+
+.book-compact-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 22px 10px 0;
+  border-bottom: 2px solid var(--color-divider);
+  position: relative;
+}
+.book-compact-cover { width: 32px; height: 44px; flex-shrink: 0; background: var(--color-neutral-200); overflow:hidden; }
+.book-compact-cover img { width:100%;height:100%;object-fit:cover; }
+.book-compact-title { font-size: 13px; font-weight: 600; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-compact-author { font-size: 11px; color: var(--color-neutral-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.empty-state { font-size: 12px; color: var(--color-neutral-700); text-align: center; padding: 40px 0; }
+
+/* ===================== 일기 / 문구 리스트 ===================== */
+.diary-entry { border-bottom: 2px solid var(--color-divider); padding-bottom: 14px; padding-right: 22px; position: relative; }
+.diary-date { font-size: 12px; color: var(--color-neutral-700); margin-bottom: 6px; }
+.diary-content { font-size: 14px; color: var(--color-text); line-height: 1.6; white-space: pre-wrap; }
+.entry-edit-btn { position: absolute; top: 0; right: 0; }
+
+.quote-card { border-left: 2px solid var(--color-accent); padding-left: 12px; padding-right: 22px; position: relative; }
+.quote-card-text { font-size: 14px; color: var(--color-text); line-height: 1.6; font-style: italic; }
+.quote-card-meta { font-size: 11px; color: var(--color-neutral-700); margin-top: 8px; }
+.quote-card-link { background: none; border: none; padding: 0; margin-top: 8px; font-size: 11px; color: var(--color-accent-700); cursor: pointer; text-decoration: underline; }
+
+/* ===================== 프로필 ===================== */
+.profile-header { padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
+.profile-avatar { width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; background: var(--color-neutral-200); display:flex;align-items:center;justify-content:center;font-size:20px; overflow:hidden; }
+.profile-avatar img { width:100%;height:100%;object-fit:cover; }
+.profile-name { font-size: 15px; font-weight: 600; color: var(--color-text); }
+.profile-caption { font-size: 12px; color: var(--color-neutral-700); margin-top: 2px; }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; background: var(--color-divider); border: 2px solid var(--color-divider); margin: 0 20px 20px; }
+.stat-cell { background: var(--color-bg); padding: 14px 6px; text-align: center; }
+.stat-num { font-family: var(--font-heading); font-size: 20px; font-weight: 700; color: var(--color-text); }
+.stat-label { font-size: 11px; color: var(--color-neutral-700); margin-top: 4px; }
+
+.settings-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0; border-bottom: 2px solid var(--color-divider);
+  background: none; border-left: none; border-right: none; border-top: none;
+  text-align: left; cursor: pointer; width: 100%; font-size: 14px; color: var(--color-text);
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row-label { display:flex; align-items:center; gap:8px; }
+
+.view-option-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; text-align: left; }
+.view-option-btn .vo-title { font-size: 14px; font-weight: 600; }
+.view-option-btn .vo-desc { font-size: 11px; opacity: 0.75; }
+
+.color-swatch-btn { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.color-swatch-dot { width: 20px; height: 20px; flex-shrink: 0; border: 2px solid transparent; }
+
+/* ===================== 기록 추가 폼 ===================== */
+.mode-toggle { display: flex; gap: 8px; padding: 0 20px 16px; }
+.mode-toggle .btn { flex: 1; white-space: nowrap; font-size: 12px; padding: 8px 4px; }
+
+.status-toggle { display: flex; gap: 8px; }
+.status-toggle .btn { flex: 1; font-size: 12px; padding: 8px 4px; white-space: nowrap; }
+
+.source-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.add-cover-slot { width: 72px; height: 102px; flex-shrink: 0; background: var(--color-neutral-200); display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--color-neutral-700); }
+
+/* ===================== 토스트 ===================== */
+.toast {
+  position: absolute; left: 16px; right: 16px; bottom: 84px;
+  background: var(--color-text); color: var(--color-bg);
+  padding: 12px 14px; font-size: 13px; text-align: center;
+  z-index: 50;
 }
 
-/* ===================== 탭 ===================== */
-.tab-btn.active {
-  border-bottom-color: var(--primary-color) !important;
-  color: var(--text-dark) !important;
-}
+/* ===================== 옛 사진 미리보기 (아이디어/문구 등에서 재사용) ===================== */
+.photo-preview img { width: 100%; max-width: 300px; max-height: 300px; object-fit: cover; border-radius: 0; margin-top: 0.5rem; }
 
-button[type="submit"], .detail-save-btn {
-  background: var(--primary-color) !important;
-}
+/* 정보 카드 (문구/아이디어 연결 표시) */
+.info-card { background: var(--color-neutral-200); padding: 10px 12px; font-size: 12px; color: var(--color-text); margin-bottom: 1rem; }
 
-.primary-accent { color: var(--primary-color); }
+/* 일반 리스트 카드 (아이디어/적용할점/생각해볼점/질문들) */
+.record-card { border-bottom: 2px solid var(--color-divider); padding: 14px 22px 14px 0; position: relative; }
+.record-card-title { font-family: var(--font-heading); font-size: 15px; font-weight: 600; color: var(--color-text); margin: 0 0 4px; }
+.record-card-text { font-size: 13px; color: var(--color-text); line-height: 1.6; white-space: pre-wrap; margin: 6px 0 0; }
+.record-card-meta { font-size: 11px; color: var(--color-neutral-700); margin-top: 8px; }
