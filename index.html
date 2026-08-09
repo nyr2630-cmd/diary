@@ -168,7 +168,10 @@
             <input type="file" id="bookPhoto" accept="image/*" style="width: 100%;" />
             <div id="bookPhotoPreview" style="margin-top: 0.5rem;"></div>
           </div>
-          <button type="submit" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">책 추가하기</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="submit" id="bookSubmitBtn" style="flex: 1; padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">책 추가하기</button>
+            <button type="button" id="cancelBookEdit" style="display:none; padding: 10px 16px; background: var(--surface-2); color: var(--text-dark); border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">취소</button>
+          </div>
         </form>
       </div>
 
@@ -217,7 +220,10 @@
             <input type="file" id="diaryPhoto" accept="image/*" style="width: 100%;" />
             <div id="diaryPhotoPreview" style="margin-top: 0.5rem;"></div>
           </div>
-          <button type="submit" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="submit" id="diarySubmitBtn" style="flex: 1; padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <button type="button" id="cancelDiaryEdit" style="display:none; padding: 10px 16px; background: var(--surface-2); color: var(--text-dark); border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">취소</button>
+          </div>
         </form>
 
         <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border);">
@@ -248,7 +254,10 @@
             <input type="file" id="ideaPhoto" accept="image/*" style="width: 100%;" />
             <div id="ideaPhotoPreview" style="margin-top: 0.5rem;"></div>
           </div>
-          <button type="submit" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="submit" id="ideaSubmitBtn" style="flex: 1; padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <button type="button" id="cancelIdeaEdit" style="display:none; padding: 10px 16px; background: var(--surface-2); color: var(--text-dark); border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">취소</button>
+          </div>
         </form>
 
         <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border);">
@@ -290,18 +299,19 @@
             </div>
             <textarea id="quotes-text" placeholder="좋은 문구를 입력하세요" style="width: 100%; height: 120px; resize: vertical; margin-bottom: 1rem;"></textarea>
             <button class="detail-save-btn" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <button class="detail-cancel-btn" style="display:none; margin-left: 8px; padding: 10px 16px; background: var(--surface-2); color: var(--text-dark); border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">취소</button>
             <div id="quotes-list" style="margin-top: 1.5rem;"></div>
           </div>
         </div>
       </div>
 
-      <!-- 적용할 점 탭 -->
+      <!-- 적용할 점 탭 (좋은 문구와 연결) -->
       <div id="tab-apply" class="tab-content detail-tab" style="display: none;" data-type="apply">
         <div style="display: grid; gap: 1.5rem;">
           <div>
-            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">책 선택</label>
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">문구 선택</label>
             <select id="select-apply" class="detail-select" style="width: 100%;">
-              <option value="">-- 책을 선택해주세요 --</option>
+              <option value="">-- 문구를 선택해주세요 --</option>
             </select>
           </div>
           <div id="apply-content" style="display: none;">
@@ -310,18 +320,19 @@
             </div>
             <textarea id="apply-text" placeholder="적용할 점을 입력하세요" style="width: 100%; height: 120px; resize: vertical; margin-bottom: 1rem;"></textarea>
             <button class="detail-save-btn" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <button class="detail-cancel-btn" style="display:none; margin-left: 8px; padding: 10px 16px; background: var(--surface-2); color: var(--text-dark); border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">취소</button>
             <div id="apply-list" style="margin-top: 1.5rem;"></div>
           </div>
         </div>
       </div>
 
-      <!-- 생각해볼 점 탭 -->
+      <!-- 생각해볼 점 탭 (좋은 문구와 연결) -->
       <div id="tab-thoughts" class="tab-content detail-tab" style="display: none;" data-type="thoughts">
         <div style="display: grid; gap: 1.5rem;">
           <div>
-            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">책 선택</label>
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">문구 선택</label>
             <select id="select-thoughts" class="detail-select" style="width: 100%;">
-              <option value="">-- 책을 선택해주세요 --</option>
+              <option value="">-- 문구를 선택해주세요 --</option>
             </select>
           </div>
           <div id="thoughts-content" style="display: none;">
@@ -330,6 +341,7 @@
             </div>
             <textarea id="thoughts-text" placeholder="생각해볼 점을 입력하세요" style="width: 100%; height: 120px; resize: vertical; margin-bottom: 1rem;"></textarea>
             <button class="detail-save-btn" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <button class="detail-cancel-btn" style="display:none; margin-left: 8px; padding: 10px 16px; background: var(--surface-2); color: var(--text-dark); border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">취소</button>
             <div id="thoughts-list" style="margin-top: 1.5rem;"></div>
           </div>
         </div>
@@ -350,6 +362,7 @@
             </div>
             <textarea id="questions-text" placeholder="질문들을 입력하세요" style="width: 100%; height: 120px; resize: vertical; margin-bottom: 1rem;"></textarea>
             <button class="detail-save-btn" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <button class="detail-cancel-btn" style="display:none; margin-left: 8px; padding: 10px 16px; background: var(--surface-2); color: var(--text-dark); border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">취소</button>
             <div id="questions-list" style="margin-top: 1.5rem;"></div>
           </div>
         </div>

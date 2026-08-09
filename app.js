@@ -17,6 +17,12 @@ let diaries = [];
 let ideas = [];
 let details = { quotes: [], apply: [], thoughts: [], questions: [] };
 
+// ----- 수정 모드 상태 (null이면 '새로 추가' 모드) -----
+let editingBookId = null;
+let editingDiaryId = null;
+let editingIdeaId = null;
+let editingDetailId = { quotes: null, apply: null, thoughts: null, questions: null };
+
 const themeConfig = {
   blue:   { primary: '#378ADD', light: '#f5f8fc', border: '#d0d0d0', bg: 'white',    dark: '#333',    light2: '#888' },
   beige:  { primary: '#ba7517', light: '#f5ede4', border: '#dcc9b6', bg: '#fdfbf7',  dark: '#5d4e37', light2: '#8b6f47' },
@@ -163,6 +169,7 @@ function startListeners() {
       all.forEach((entry) => {
         if (details[entry.type]) details[entry.type].push(entry);
       });
+      updateAllDetailSelects();
       ['quotes', 'apply', 'thoughts', 'questions'].forEach((type) => {
         const select = document.getElementById('select-' + type);
         if (select && select.value) renderDetailList(type, select.value);
@@ -247,14 +254,17 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
 // ============================================================
 document.getElementById('bookForm').addEventListener('submit', async function (e) {
   e.preventDefault();
-  const submitBtn = this.querySelector('button[type="submit"]');
+  const submitBtn = document.getElementById('bookSubmitBtn');
   const fileInput = document.getElementById('bookPhoto');
+  const isEdit = !!editingBookId;
   submitBtn.disabled = true;
-  submitBtn.textContent = '저장 중...';
+  submitBtn.textContent = isEdit ? '수정 중...' : '저장 중...';
   try {
-    const photo = await uploadPhoto(fileInput.files[0], 'books');
-    await db.collection('books').add({
-      ownerUid: currentUser.uid,
+    let photo = isEdit ? (books.find((b) => b.id === editingBookId)?.photo || null) : null;
+    if (fileInput.files[0]) {
+      photo = await uploadPhoto(fileInput.files[0], 'books');
+    }
+    const payload = {
       title: document.getElementById('title').value,
       author: document.getElementById('author').value || '-',
       publisher: document.getElementById('publisher').value || '-',
@@ -264,21 +274,62 @@ document.getElementById('bookForm').addEventListener('submit', async function (e
       endDate: document.getElementById('endDate').value || '',
       rating: document.getElementById('rating').value || '',
       memo: document.getElementById('memo').value || '',
-      photo: photo || null,
-      createdAt: Date.now()
-    });
+      photo: photo
+    };
+
+    if (isEdit) {
+      await db.collection('books').doc(editingBookId).update(payload);
+      alert('책 정보가 수정되었습니다!');
+    } else {
+      await db.collection('books').add({ ownerUid: currentUser.uid, ...payload, createdAt: Date.now() });
+      alert('책이 추가되었습니다!');
+    }
+
     this.reset();
     document.getElementById('bookPhotoPreview').innerHTML = '';
-    alert('책이 추가되었습니다!');
+    editingBookId = null;
+    document.getElementById('cancelBookEdit').style.display = 'none';
     showTab('library');
     window.scrollTo(0, 0);
   } catch (err) {
     alert('저장 중 오류가 발생했습니다: ' + err.message);
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = '책 추가하기';
+    submitBtn.textContent = editingBookId ? '수정 완료' : '책 추가하기';
   }
 });
+
+function editBook(id) {
+  const book = books.find((b) => b.id === id);
+  if (!book) return;
+  editingBookId = id;
+  document.getElementById('title').value = book.title || '';
+  document.getElementById('author').value = book.author === '-' ? '' : (book.author || '');
+  document.getElementById('publisher').value = book.publisher === '-' ? '' : (book.publisher || '');
+  document.getElementById('category').value = book.category || '';
+  document.getElementById('status').value = book.status || '대기중';
+  document.getElementById('startDate').value = book.startDate || '';
+  document.getElementById('endDate').value = book.endDate || '';
+  document.getElementById('rating').value = book.rating || '';
+  document.getElementById('memo').value = book.memo || '';
+  document.getElementById('bookPhotoPreview').innerHTML = book.photo
+    ? `<img src="${book.photo}" style="width: 100%; max-width: 300px; border-radius: 8px; max-height: 300px; object-fit: cover;">`
+    : '';
+  document.getElementById('bookSubmitBtn').textContent = '수정 완료';
+  document.getElementById('cancelBookEdit').style.display = 'inline-block';
+  showTab('books');
+  window.scrollTo(0, 0);
+}
+
+function cancelBookEdit() {
+  editingBookId = null;
+  document.getElementById('bookForm').reset();
+  document.getElementById('bookPhotoPreview').innerHTML = '';
+  document.getElementById('bookSubmitBtn').textContent = '책 추가하기';
+  document.getElementById('cancelBookEdit').style.display = 'none';
+  showTab('library');
+}
+document.getElementById('cancelBookEdit').addEventListener('click', cancelBookEdit);
 
 function showTab(tabName) {
   document.querySelectorAll('.tab-content').forEach((tab) => (tab.style.display = 'none'));
@@ -295,6 +346,11 @@ function showTab(tabName) {
 
 // '책 추가' 탭은 상단 메뉴에 없고, 내 책장의 [책 추가] 버튼으로만 들어갑니다.
 document.getElementById('addBookBtn').addEventListener('click', () => {
+  editingBookId = null;
+  document.getElementById('bookForm').reset();
+  document.getElementById('bookPhotoPreview').innerHTML = '';
+  document.getElementById('bookSubmitBtn').textContent = '책 추가하기';
+  document.getElementById('cancelBookEdit').style.display = 'none';
   showTab('books');
   window.scrollTo(0, 0);
 });
@@ -345,6 +401,7 @@ function renderBooks() {
           <option value="읽는중" ${book.status === '읽는중' ? 'selected' : ''}>읽는중</option>
           <option value="완료" ${book.status === '완료' ? 'selected' : ''}>완료</option>
         </select>
+        <button onclick="editBook('${book.id}')" style="flex: 0 0 32px; padding: 6px; border: 0.5px solid var(--primary-color); background: var(--primary-light); color: var(--primary-color); border-radius: var(--radius); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;"><i class="ti ti-edit"></i></button>
         <button onclick="deleteBook('${book.id}')" style="flex: 0 0 32px; padding: 6px; border: 0.5px solid #ff6b6b; background: #ffe0e0; color: #ff6b6b; border-radius: var(--radius); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;"><i class="ti ti-trash"></i></button>
       </div>
     </div>
@@ -381,30 +438,69 @@ function updateStats() {
 // ============================================================
 document.getElementById('diaryForm').addEventListener('submit', async function (e) {
   e.preventDefault();
-  const submitBtn = this.querySelector('button[type="submit"]');
+  const submitBtn = document.getElementById('diarySubmitBtn');
   const fileInput = document.getElementById('diaryPhoto');
+  const isEdit = !!editingDiaryId;
   submitBtn.disabled = true;
-  submitBtn.textContent = '저장 중...';
+  submitBtn.textContent = isEdit ? '수정 중...' : '저장 중...';
   try {
-    const photo = await uploadPhoto(fileInput.files[0], 'diaries');
-    await db.collection('diaries').add({
-      ownerUid: currentUser.uid,
+    let photo = isEdit ? (diaries.find((d) => d.id === editingDiaryId)?.photo || null) : null;
+    if (fileInput.files[0]) {
+      photo = await uploadPhoto(fileInput.files[0], 'diaries');
+    }
+    const payload = {
       date: document.getElementById('diaryDate').value || new Date().toISOString().split('T')[0],
       content: document.getElementById('diaryContent').value,
-      photo: photo || null,
-      createdAt: Date.now(),
-      createdAtLabel: new Date().toLocaleString('ko-KR')
-    });
+      photo: photo
+    };
+
+    if (isEdit) {
+      await db.collection('diaries').doc(editingDiaryId).update(payload);
+      alert('일기가 수정되었습니다!');
+    } else {
+      await db.collection('diaries').add({
+        ownerUid: currentUser.uid,
+        ...payload,
+        createdAt: Date.now(),
+        createdAtLabel: new Date().toLocaleString('ko-KR')
+      });
+      alert('일기가 저장되었습니다!');
+    }
+
     this.reset();
     document.getElementById('diaryPhotoPreview').innerHTML = '';
-    alert('일기가 저장되었습니다!');
+    editingDiaryId = null;
+    document.getElementById('cancelDiaryEdit').style.display = 'none';
   } catch (err) {
     alert('저장 중 오류가 발생했습니다: ' + err.message);
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = '저장하기';
+    submitBtn.textContent = editingDiaryId ? '수정 완료' : '저장하기';
   }
 });
+
+function editDiary(id) {
+  const diary = diaries.find((d) => d.id === id);
+  if (!diary) return;
+  editingDiaryId = id;
+  document.getElementById('diaryDate').value = diary.date || '';
+  document.getElementById('diaryContent').value = diary.content || '';
+  document.getElementById('diaryPhotoPreview').innerHTML = diary.photo
+    ? `<img src="${diary.photo}" style="width: 100%; max-width: 300px; border-radius: 8px; max-height: 300px; object-fit: cover;">`
+    : '';
+  document.getElementById('diarySubmitBtn').textContent = '수정 완료';
+  document.getElementById('cancelDiaryEdit').style.display = 'inline-block';
+  window.scrollTo(0, 0);
+}
+
+function cancelDiaryEdit() {
+  editingDiaryId = null;
+  document.getElementById('diaryForm').reset();
+  document.getElementById('diaryPhotoPreview').innerHTML = '';
+  document.getElementById('diarySubmitBtn').textContent = '저장하기';
+  document.getElementById('cancelDiaryEdit').style.display = 'none';
+}
+document.getElementById('cancelDiaryEdit').addEventListener('click', cancelDiaryEdit);
 
 function renderDiaries() {
   const sorted = [...diaries].sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -418,7 +514,10 @@ function renderDiaries() {
     <div style="background: var(--surface-2); border: 0.5px solid var(--primary-border); border-radius: 12px; padding: 1rem 1.25rem;">
       <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
         <h3 style="font-size: 14px; font-weight: 500; margin: 0; color: var(--text-dark);">${diary.date}</h3>
-        <button onclick="deleteDiary('${diary.id}')" style="flex: 0 0 28px; padding: 4px; border: 0.5px solid #ff6b6b; background: #ffe0e0; color: #ff6b6b; border-radius: 4px; font-size: 11px; cursor: pointer;"><i class="ti ti-trash"></i></button>
+        <div style="display: flex; gap: 6px;">
+          <button onclick="editDiary('${diary.id}')" style="flex: 0 0 28px; padding: 4px; border: 0.5px solid var(--primary-color); background: var(--primary-light); color: var(--primary-color); border-radius: 4px; font-size: 11px; cursor: pointer;"><i class="ti ti-edit"></i></button>
+          <button onclick="deleteDiary('${diary.id}')" style="flex: 0 0 28px; padding: 4px; border: 0.5px solid #ff6b6b; background: #ffe0e0; color: #ff6b6b; border-radius: 4px; font-size: 11px; cursor: pointer;"><i class="ti ti-trash"></i></button>
+        </div>
       </div>
       ${diary.photo ? `<img src="${diary.photo}" style="width: 100%; max-height: 250px; object-fit: cover; border-radius: 8px; margin-bottom: 0.75rem;">` : ''}
       <p style="font-size: 13px; color: var(--text-dark); margin: 0; white-space: pre-wrap; line-height: 1.6;">${escapeHtml(diary.content)}</p>
@@ -441,31 +540,71 @@ async function deleteDiary(id) {
 // ============================================================
 document.getElementById('ideaForm').addEventListener('submit', async function (e) {
   e.preventDefault();
-  const submitBtn = this.querySelector('button[type="submit"]');
+  const submitBtn = document.getElementById('ideaSubmitBtn');
   const fileInput = document.getElementById('ideaPhoto');
+  const isEdit = !!editingIdeaId;
   submitBtn.disabled = true;
-  submitBtn.textContent = '저장 중...';
+  submitBtn.textContent = isEdit ? '수정 중...' : '저장 중...';
   try {
-    const photo = await uploadPhoto(fileInput.files[0], 'ideas');
-    await db.collection('ideas').add({
-      ownerUid: currentUser.uid,
+    let photo = isEdit ? (ideas.find((i) => i.id === editingIdeaId)?.photo || null) : null;
+    if (fileInput.files[0]) {
+      photo = await uploadPhoto(fileInput.files[0], 'ideas');
+    }
+    const payload = {
       title: document.getElementById('ideaTitle').value,
       content: document.getElementById('ideaContent').value,
       category: document.getElementById('ideaCategory').value || '기타',
-      photo: photo || null,
-      createdAt: Date.now(),
-      createdAtLabel: new Date().toLocaleString('ko-KR')
-    });
+      photo: photo
+    };
+
+    if (isEdit) {
+      await db.collection('ideas').doc(editingIdeaId).update(payload);
+      alert('아이디어가 수정되었습니다!');
+    } else {
+      await db.collection('ideas').add({
+        ownerUid: currentUser.uid,
+        ...payload,
+        createdAt: Date.now(),
+        createdAtLabel: new Date().toLocaleString('ko-KR')
+      });
+      alert('아이디어가 저장되었습니다!');
+    }
+
     this.reset();
     document.getElementById('ideaPhotoPreview').innerHTML = '';
-    alert('아이디어가 저장되었습니다!');
+    editingIdeaId = null;
+    document.getElementById('cancelIdeaEdit').style.display = 'none';
   } catch (err) {
     alert('저장 중 오류가 발생했습니다: ' + err.message);
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = '저장하기';
+    submitBtn.textContent = editingIdeaId ? '수정 완료' : '저장하기';
   }
 });
+
+function editIdea(id) {
+  const idea = ideas.find((i) => i.id === id);
+  if (!idea) return;
+  editingIdeaId = id;
+  document.getElementById('ideaTitle').value = idea.title || '';
+  document.getElementById('ideaContent').value = idea.content || '';
+  document.getElementById('ideaCategory').value = idea.category || '';
+  document.getElementById('ideaPhotoPreview').innerHTML = idea.photo
+    ? `<img src="${idea.photo}" style="width: 100%; max-width: 300px; border-radius: 8px; max-height: 300px; object-fit: cover;">`
+    : '';
+  document.getElementById('ideaSubmitBtn').textContent = '수정 완료';
+  document.getElementById('cancelIdeaEdit').style.display = 'inline-block';
+  window.scrollTo(0, 0);
+}
+
+function cancelIdeaEdit() {
+  editingIdeaId = null;
+  document.getElementById('ideaForm').reset();
+  document.getElementById('ideaPhotoPreview').innerHTML = '';
+  document.getElementById('ideaSubmitBtn').textContent = '저장하기';
+  document.getElementById('cancelIdeaEdit').style.display = 'none';
+}
+document.getElementById('cancelIdeaEdit').addEventListener('click', cancelIdeaEdit);
 
 function renderIdeas() {
   const sorted = [...ideas].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -483,7 +622,10 @@ function renderIdeas() {
           <h3 style="font-size: 15px; font-weight: 500; margin: 0 0 0.25rem; color: var(--text-dark);">${escapeHtml(idea.title)}</h3>
           <span style="font-size: 12px; background: var(--primary-light); color: var(--text-dark); padding: 2px 8px; border-radius: 4px;">${idea.category}</span>
         </div>
-        <button onclick="deleteIdea('${idea.id}')" style="flex: 0 0 28px; padding: 4px; border: 0.5px solid #ff6b6b; background: #ffe0e0; color: #ff6b6b; border-radius: 4px; font-size: 11px; cursor: pointer;"><i class="ti ti-trash"></i></button>
+        <div style="display: flex; gap: 6px;">
+          <button onclick="editIdea('${idea.id}')" style="flex: 0 0 28px; padding: 4px; border: 0.5px solid var(--primary-color); background: var(--primary-light); color: var(--primary-color); border-radius: 4px; font-size: 11px; cursor: pointer;"><i class="ti ti-edit"></i></button>
+          <button onclick="deleteIdea('${idea.id}')" style="flex: 0 0 28px; padding: 4px; border: 0.5px solid #ff6b6b; background: #ffe0e0; color: #ff6b6b; border-radius: 4px; font-size: 11px; cursor: pointer;"><i class="ti ti-trash"></i></button>
+        </div>
       </div>
       <p style="font-size: 13px; color: var(--text-dark); margin: 0.75rem 0 0; white-space: pre-wrap; line-height: 1.6;">${escapeHtml(idea.content)}</p>
       <p style="font-size: 11px; color: var(--text-light); margin: 0.75rem 0 0; text-align: right;">${idea.createdAtLabel || ''}</p>
@@ -501,15 +643,44 @@ async function deleteIdea(id) {
 }
 
 // ============================================================
-// 좋은 문구 / 적용할 점 / 생각해볼 점 / 질문들 (책 연계 상세 기록)
+// 좋은 문구 / 적용할 점 / 생각해볼 점 / 질문들
+// - 좋은 문구, 질문들: 책과 연결
+// - 적용할 점, 생각해볼 점: 좋은 문구와 연결
 // ============================================================
+
+// 좋은 문구 한 줄 요약 (선택 목록에 표시용)
+function quoteLabel(q) {
+  let source;
+  if (q.sourceType === 'book') {
+    const book = books.find((b) => b.id === q.bookId);
+    source = book ? book.title : '(삭제된 책)';
+  } else {
+    const names = { quote: '💬 명언', article: '📰 기사', movie: '🎬 영화', other: '📝 기타' };
+    source = names[q.sourceType] || '📝 기타';
+    if (q.author) source += ` · ${q.author}`;
+  }
+  const preview = (q.text || '').length > 24 ? q.text.slice(0, 24) + '…' : (q.text || '');
+  return `[${source}] ${preview}`;
+}
+
 function updateAllDetailSelects() {
-  ['quotes', 'apply', 'thoughts', 'questions'].forEach((type) => {
+  // 좋은 문구(책 출처 선택), 질문들 -> 책 목록에서 선택
+  ['quotes', 'questions'].forEach((type) => {
     const select = document.getElementById('select-' + type);
     if (!select) return;
     const current = select.value;
     select.innerHTML = '<option value="">-- 책을 선택해주세요 --</option>' +
       books.map((b) => `<option value="${b.id}">${escapeHtml(b.title)}</option>`).join('');
+    select.value = current;
+  });
+
+  // 적용할 점, 생각해볼 점 -> 저장된 좋은 문구 목록에서 선택
+  ['apply', 'thoughts'].forEach((type) => {
+    const select = document.getElementById('select-' + type);
+    if (!select) return;
+    const current = select.value;
+    select.innerHTML = '<option value="">-- 문구를 선택해주세요 --</option>' +
+      details.quotes.map((q) => `<option value="${q.id}">${escapeHtml(quoteLabel(q))}</option>`).join('');
     select.value = current;
   });
 }
@@ -550,28 +721,51 @@ document.getElementById('select-quotes').addEventListener('change', function () 
   }
 });
 
-['apply', 'thoughts', 'questions'].forEach((type) => {
+// 질문들: 책과 연결 (기존 방식 유지)
+document.getElementById('select-questions').addEventListener('change', function () {
+  const bookId = this.value;
+  const contentDiv = document.getElementById('questions-content');
+  if (bookId) {
+    const book = books.find((b) => b.id === bookId);
+    document.getElementById('questions-book-info').textContent = `${book.title} - ${book.author}`;
+    document.getElementById('questions-text').value = '';
+    contentDiv.style.display = 'block';
+    renderDetailList('questions', bookId);
+  } else {
+    contentDiv.style.display = 'none';
+  }
+});
+
+// 적용할 점 / 생각해볼 점: 좋은 문구와 연결
+['apply', 'thoughts'].forEach((type) => {
   document.getElementById('select-' + type).addEventListener('change', function () {
-    const bookId = this.value;
+    const quoteId = this.value;
     const contentDiv = document.getElementById(type + '-content');
-    if (bookId) {
-      const book = books.find((b) => b.id === bookId);
-      document.getElementById(type + '-book-info').textContent = `${book.title} - ${book.author}`;
+    if (quoteId) {
+      const quote = details.quotes.find((q) => q.id === quoteId);
+      document.getElementById(type + '-book-info').textContent = quote ? `${quoteLabel(quote)} — "${quote.text}"` : '';
       document.getElementById(type + '-text').value = '';
       contentDiv.style.display = 'block';
-      renderDetailList(type, bookId);
+      renderDetailList(type, quoteId);
     } else {
       contentDiv.style.display = 'none';
     }
   });
 });
 
+// 타입별로 무엇에 연결되는지: quotes/questions -> 책(bookId), apply/thoughts -> 좋은 문구(quoteId)
+function detailLinkKey(type) {
+  return (type === 'apply' || type === 'thoughts') ? 'quoteId' : 'bookId';
+}
+
 document.querySelectorAll('.detail-save-btn').forEach((btn) => {
   btn.addEventListener('click', async function () {
     const detailDiv = this.closest('.detail-tab');
     const type = detailDiv.dataset.type;
+    const isEdit = !!editingDetailId[type];
 
     let bookId = null;
+    let quoteId = null;
     let sourceType = null;
     let text;
 
@@ -581,6 +775,9 @@ document.querySelectorAll('.detail-save-btn').forEach((btn) => {
         bookId = document.getElementById('select-quotes').value;
       }
       text = document.getElementById('quotes-text').value;
+    } else if (type === 'apply' || type === 'thoughts') {
+      quoteId = document.getElementById('select-' + type).value;
+      text = document.getElementById(type + '-text').value;
     } else {
       bookId = document.getElementById('select-' + type).value;
       text = document.getElementById(type + '-text').value;
@@ -591,26 +788,35 @@ document.querySelectorAll('.detail-save-btn').forEach((btn) => {
       return;
     }
 
-    const entry = {
-      ownerUid: currentUser.uid,
+    const payload = {
       type,
       bookId: bookId || null,
+      quoteId: quoteId || null,
       sourceType: sourceType || null,
       author: (type === 'quotes' && sourceType && sourceType !== 'book') ? (document.getElementById('quotes-author')?.value || '') : null,
-      text,
-      createdAt: Date.now(),
-      createdAtLabel: new Date().toLocaleString('ko-KR')
+      text
     };
 
     this.disabled = true;
     try {
-      await db.collection('details').add(entry);
+      if (isEdit) {
+        await db.collection('details').doc(editingDetailId[type]).update(payload);
+        alert('수정되었습니다!');
+      } else {
+        await db.collection('details').add({
+          ownerUid: currentUser.uid,
+          ...payload,
+          createdAt: Date.now(),
+          createdAtLabel: new Date().toLocaleString('ko-KR')
+        });
+        alert('저장되었습니다!');
+      }
       document.getElementById(type + '-text').value = '';
       if (type === 'quotes' && sourceType !== 'book') {
         const authorInput = document.getElementById('quotes-author');
         if (authorInput) authorInput.value = '';
       }
-      alert('저장되었습니다!');
+      cancelDetailEdit(type);
     } catch (err) {
       alert('저장 중 오류가 발생했습니다: ' + err.message);
     } finally {
@@ -619,9 +825,42 @@ document.querySelectorAll('.detail-save-btn').forEach((btn) => {
   });
 });
 
-function renderDetailList(type, bookId) {
+document.querySelectorAll('.detail-cancel-btn').forEach((btn) => {
+  btn.addEventListener('click', function () {
+    const type = this.closest('.detail-tab').dataset.type;
+    cancelDetailEdit(type);
+  });
+});
+
+function editDetail(type, id) {
+  const entry = details[type].find((e) => e.id === id);
+  if (!entry) return;
+  editingDetailId[type] = id;
+  document.getElementById(type + '-text').value = entry.text || '';
+  if (type === 'quotes' && entry.sourceType && entry.sourceType !== 'book') {
+    const authorInput = document.getElementById('quotes-author');
+    if (authorInput) authorInput.value = entry.author || '';
+  }
+  const detailDiv = document.querySelector(`.detail-tab[data-type="${type}"]`);
+  detailDiv.querySelector('.detail-save-btn').textContent = '수정 완료';
+  const cancelBtn = detailDiv.querySelector('.detail-cancel-btn');
+  if (cancelBtn) cancelBtn.style.display = 'inline-block';
+  window.scrollTo(0, 0);
+}
+
+function cancelDetailEdit(type) {
+  editingDetailId[type] = null;
+  const detailDiv = document.querySelector(`.detail-tab[data-type="${type}"]`);
+  if (!detailDiv) return;
+  detailDiv.querySelector('.detail-save-btn').textContent = '저장하기';
+  const cancelBtn = detailDiv.querySelector('.detail-cancel-btn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
+}
+
+function renderDetailList(type, linkId) {
   const listDiv = document.getElementById(type + '-list');
-  const entries = details[type].filter((e) => (bookId ? e.bookId === bookId : !e.bookId));
+  const key = detailLinkKey(type);
+  const entries = details[type].filter((e) => (linkId ? e[key] === linkId : !e[key]));
 
   if (entries.length === 0) {
     listDiv.innerHTML = '<p style="color: var(--text-light); text-align: center; padding: 1rem;">아직 저장된 기록이 없습니다.</p>';
@@ -637,7 +876,10 @@ function renderDetailList(type, bookId) {
         ${entry.author ? `<p style="font-size: 12px; color: var(--text-light); margin: 0 0 0.5rem;">- ${escapeHtml(entry.author)}</p>` : ''}
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 11px; color: var(--text-light);">${entry.createdAtLabel || ''}</span>
-          <button onclick="deleteDetail('${type}', '${entry.id}')" style="padding: 4px 8px; border: 0.5px solid #ff6b6b; background: #ffe0e0; color: #ff6b6b; border-radius: 4px; font-size: 11px; cursor: pointer;">삭제</button>
+          <div style="display:flex; gap:6px;">
+            <button onclick="editDetail('${type}', '${entry.id}')" style="padding: 4px 8px; border: 0.5px solid var(--primary-color); background: var(--bg-color); color: var(--primary-color); border-radius: 4px; font-size: 11px; cursor: pointer;">수정</button>
+            <button onclick="deleteDetail('${type}', '${entry.id}')" style="padding: 4px 8px; border: 0.5px solid #ff6b6b; background: #ffe0e0; color: #ff6b6b; border-radius: 4px; font-size: 11px; cursor: pointer;">삭제</button>
+          </div>
         </div>
       </div>
     `).join('');
@@ -647,6 +889,7 @@ async function deleteDetail(type, entryId) {
   if (!confirm('정말 삭제하시겠습니까?')) return;
   try {
     await db.collection('details').doc(entryId).delete();
+    if (editingDetailId[type] === entryId) cancelDetailEdit(type);
   } catch (err) {
     alert('삭제 중 오류가 발생했습니다: ' + err.message);
   }
