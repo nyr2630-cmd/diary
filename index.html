@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>📚 독서 다이어리</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== 로그인 / 회원가입 화면 ===================== -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-box">
+      <h1 class="auth-title">📚 독서 다이어리</h1>
+      <p class="auth-sub">로그인하면 어떤 기기에서든 내 기록에 접근할 수 있어요.</p>
+
+      <div id="loginPane">
+        <form id="loginForm" class="auth-form">
+          <input type="email" id="loginEmail" placeholder="이메일" required autocomplete="username" />
+          <input type="password" id="loginPassword" placeholder="비밀번호" required autocomplete="current-password" />
+          <p id="authError" class="auth-error"></p>
+          <button type="submit" class="auth-btn">로그인</button>
+        </form>
+        <p class="auth-switch">계정이 없으신가요? <a href="#" id="showSignup">회원가입</a></p>
+      </div>
+
+      <div id="signupPane" style="display:none;">
+        <form id="signupForm" class="auth-form">
+          <input type="email" id="signupEmail" placeholder="이메일" required autocomplete="username" />
+          <input type="password" id="signupPassword" placeholder="비밀번호 (6자 이상)" required minlength="6" autocomplete="new-password" />
+          <p id="signupError" class="auth-error"></p>
+          <button type="submit" class="auth-btn">회원가입</button>
+        </form>
+        <p class="auth-switch">이미 계정이 있으신가요? <a href="#" id="showLogin">로그인</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 앱 본문 ===================== -->
+  <div id="app-root" style="display:none;">
+    <style id="theme-styles"></style>
+
+    <div class="topbar">
+      <div class="topbar-title">📚 독서 다이어리</div>
+      <div class="topbar-right">
+        <span id="userEmailLabel" class="user-email"></span>
+        <button id="settingsBtn" class="icon-btn"><i class="ti ti-settings"></i>설정</button>
+        <button id="logoutBtn" class="icon-btn"><i class="ti ti-logout"></i>로그아웃</button>
+      </div>
+    </div>
+
+    <!-- 설정 모달 -->
+    <div id="settingsModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; padding: 1rem;">
+      <div style="background: var(--bg-color); border-radius: 12px; padding: 2rem; max-width: 500px; margin: auto; margin-top: 3rem; max-height: 80vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 500;">설정</h2>
+          <button id="closeSettingsBtn" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #999;">✕</button>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h3 style="margin: 0 0 1rem; font-size: 14px; font-weight: 500;">디자인 테마</h3>
+          <div style="display: grid; gap: 8px;">
+            <label style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; border: 1px solid #ddd;">
+              <input type="radio" name="theme" value="blue" style="cursor: pointer;" />
+              <span style="flex: 1;">🎨 미니멀 블루 (기본)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; border: 1px solid #ddd;">
+              <input type="radio" name="theme" value="beige" style="cursor: pointer;" />
+              <span style="flex: 1;">🍂 따뜻한 베이지</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; border: 1px solid #ddd;">
+              <input type="radio" name="theme" value="purple" style="cursor: pointer;" />
+              <span style="flex: 1;">💜 서정적 퍼플</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; border: 1px solid #ddd;">
+              <input type="radio" name="theme" value="green" style="cursor: pointer;" />
+              <span style="flex: 1;">🌿 신선한 그린</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; border: 1px solid #ddd;">
+              <input type="radio" name="theme" value="dark" style="cursor: pointer;" />
+              <span style="flex: 1;">🌙 다크 모드</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; border: 1px solid #ddd;">
+              <input type="radio" name="theme" value="floral" style="cursor: pointer;" />
+              <span style="flex: 1;">🌸 무지개 플로럴</span>
+            </label>
+          </div>
+        </div>
+
+        <div style="border-top: 0.5px solid #ddd; padding-top: 1rem;">
+          <button id="resetDataBtn" style="width: 100%; padding: 10px; background: #ff6b6b; color: white; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; font-weight: 500;">모든 데이터 초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 메인 콘텐츠 -->
+    <div style="padding: 1rem;">
+      <!-- 탭 네비게이션 -->
+      <div style="display: flex; gap: 8px; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--border); overflow-x: auto; padding-bottom: 0;">
+        <button class="tab-btn active" data-tab="books" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid var(--primary-color); color: var(--text-dark); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">📚 책 추가</button>
+        <button class="tab-btn" data-tab="library" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">내 책장</button>
+        <button class="tab-btn" data-tab="diary" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">📔 일기</button>
+        <button class="tab-btn" data-tab="ideas" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">💡 아이디어</button>
+        <button class="tab-btn" data-tab="quotes" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">✨ 좋은 문구</button>
+        <button class="tab-btn" data-tab="apply" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">💭 적용할 점</button>
+        <button class="tab-btn" data-tab="thoughts" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">🤔 생각해볼 점</button>
+        <button class="tab-btn" data-tab="questions" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">❓ 질문들</button>
+      </div>
+
+      <!-- 책 추가 탭 -->
+      <div id="tab-books" class="tab-content" style="display: block;">
+        <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem; color: var(--text-dark);">새 책 추가하기</h2>
+        <form id="bookForm" style="display: grid; gap: 12px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <input type="text" id="title" placeholder="제목 *" required style="width: 100%;" />
+            <input type="text" id="author" placeholder="저자" style="width: 100%;" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <input type="text" id="publisher" placeholder="출판사" style="width: 100%;" />
+            <input type="text" id="category" placeholder="카테고리/장르" style="width: 100%;" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <input type="date" id="startDate" style="width: 100%;" />
+            <input type="date" id="endDate" style="width: 100%;" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <select id="status" style="width: 100%;">
+              <option value="대기중">상태: 대기중</option>
+              <option value="읽는중">상태: 읽는중</option>
+              <option value="완료">상태: 완료</option>
+            </select>
+            <select id="rating" style="width: 100%;">
+              <option value="">별점 선택</option>
+              <option value="5">⭐⭐⭐⭐⭐ (5점)</option>
+              <option value="4">⭐⭐⭐⭐ (4점)</option>
+              <option value="3">⭐⭐⭐ (3점)</option>
+              <option value="2">⭐⭐ (2점)</option>
+              <option value="1">⭐ (1점)</option>
+            </select>
+          </div>
+          <textarea id="memo" placeholder="감상평" style="width: 100%; height: 80px; resize: vertical;"></textarea>
+          <div>
+            <label style="display: block; font-size: 13px; color: var(--text-light); margin-bottom: 0.5rem;">📸 사진 추가</label>
+            <input type="file" id="bookPhoto" accept="image/*" style="width: 100%;" />
+            <div id="bookPhotoPreview" style="margin-top: 0.5rem;"></div>
+          </div>
+          <button type="submit" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">책 추가하기</button>
+        </form>
+      </div>
+
+      <!-- 내 책장 탭 -->
+      <div id="tab-library" class="tab-content" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h2 style="font-size: 18px; font-weight: 500; margin: 0; color: var(--text-dark);">내 책장</h2>
+          <div style="display: flex; gap: 8px;">
+            <button id="addBookBtn" style="padding: 6px 12px; border: 0.5px solid var(--border); background: var(--surface-2); border-radius: var(--radius); font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px;"><i class="ti ti-plus"></i>책 추가</button>
+            <button id="filterBtn" style="padding: 6px 12px; border: 0.5px solid var(--border); background: var(--surface-2); border-radius: var(--radius); font-size: 13px; cursor: pointer;">필터</button>
+            <button id="exportBtn" style="padding: 6px 12px; border: 0.5px solid var(--border); background: var(--surface-2); border-radius: var(--radius); font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px;"><i class="ti ti-download"></i>내보내기</button>
+          </div>
+        </div>
+
+        <div id="filterOptions" style="display: none; background: var(--surface-1); padding: 12px; border-radius: var(--radius); margin-bottom: 1rem; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));">
+          <select id="filterStatus" style="width: 100%;">
+            <option value="">모든 상태</option>
+            <option value="대기중">대기중</option>
+            <option value="읽는중">읽는중</option>
+            <option value="완료">완료</option>
+          </select>
+          <select id="filterCategory" style="width: 100%;">
+            <option value="">모든 카테고리</option>
+          </select>
+          <input type="text" id="filterSearch" placeholder="제목/저자로 검색" style="width: 100%;" />
+        </div>
+
+        <div id="bookList" style="display: grid; gap: 12px;">
+          <p style="color: var(--text-light); text-align: center; padding: 2rem 0;">책을 추가하면 여기에 표시됩니다.</p>
+        </div>
+
+        <div style="background: var(--primary-light); padding: 1rem; border-radius: var(--radius); text-align: center; margin-top: 1.5rem;">
+          <p style="font-size: 13px; color: var(--text-light); margin: 0;">📚 <strong id="totalBooks">0</strong>권 | 📖 <strong id="readingBooks">0</strong>권 읽는 중 | ✅ <strong id="completedBooks">0</strong>권 완료</p>
+        </div>
+      </div>
+
+      <!-- 일기 탭 -->
+      <div id="tab-diary" class="tab-content" style="display: none;">
+        <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1.5rem; color: var(--text-dark);">📔 오늘의 일기</h2>
+        <form id="diaryForm" style="display: grid; gap: 12px;">
+          <input type="date" id="diaryDate" style="width: 100%;" />
+          <textarea id="diaryContent" placeholder="오늘의 일상을 기록해보세요..." style="width: 100%; height: 150px; resize: vertical;"></textarea>
+          <div>
+            <label style="display: block; font-size: 13px; color: var(--text-light); margin-bottom: 0.5rem;">📸 사진 추가</label>
+            <input type="file" id="diaryPhoto" accept="image/*" style="width: 100%;" />
+            <div id="diaryPhotoPreview" style="margin-top: 0.5rem;"></div>
+          </div>
+          <button type="submit" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+        </form>
+
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border);">
+          <h3 style="font-size: 16px; font-weight: 500; margin: 0 0 1rem; color: var(--text-dark);">지난 일기</h3>
+          <div id="diaryList" style="display: grid; gap: 12px;"></div>
+        </div>
+      </div>
+
+      <!-- 아이디어 탭 -->
+      <div id="tab-ideas" class="tab-content" style="display: none;">
+        <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1.5rem; color: var(--text-dark);">💡 좋은 아이디어</h2>
+        <form id="ideaForm" style="display: grid; gap: 12px;">
+          <input type="text" id="ideaTitle" placeholder="아이디어 제목" required style="width: 100%;" />
+          <textarea id="ideaContent" placeholder="아이디어 내용을 적어보세요..." style="width: 100%; height: 120px; resize: vertical;"></textarea>
+          <select id="ideaCategory" style="width: 100%;">
+            <option value="">카테고리 선택</option>
+            <option value="수업">📚 수업</option>
+            <option value="학생지도">👨‍🎓 학생지도</option>
+            <option value="평가">📊 평가</option>
+            <option value="일상">☀️ 일상</option>
+            <option value="신앙">⛪ 신앙</option>
+            <option value="개인성장">🌱 개인성장</option>
+            <option value="기타">📝 기타</option>
+          </select>
+          <div>
+            <label style="display: block; font-size: 13px; color: var(--text-light); margin-bottom: 0.5rem;">📸 사진 추가</label>
+            <input type="file" id="ideaPhoto" accept="image/*" style="width: 100%;" />
+            <div id="ideaPhotoPreview" style="margin-top: 0.5rem;"></div>
+          </div>
+          <button type="submit" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+        </form>
+
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border);">
+          <h3 style="font-size: 16px; font-weight: 500; margin: 0 0 1rem; color: var(--text-dark);">저장된 아이디어</h3>
+          <div id="ideaList" style="display: grid; gap: 12px;"></div>
+        </div>
+      </div>
+
+      <!-- 좋은 문구 탭 -->
+      <div id="tab-quotes" class="tab-content detail-tab" style="display: none;" data-type="quotes">
+        <div style="display: grid; gap: 1.5rem;">
+          <div>
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">출처 선택</label>
+            <select id="select-quotes-source" class="detail-source-select" style="width: 100%;">
+              <option value="">-- 출처를 선택해주세요 --</option>
+              <option value="book">📚 책</option>
+              <option value="quote">💬 명언</option>
+              <option value="article">📰 기사</option>
+              <option value="movie">🎬 영화</option>
+              <option value="other">📝 기타</option>
+            </select>
+          </div>
+
+          <div id="quotes-book-section" style="display: none;">
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">책 선택</label>
+            <select id="select-quotes" class="detail-select" style="width: 100%;">
+              <option value="">-- 책을 선택해주세요 --</option>
+            </select>
+          </div>
+
+          <div id="quotes-quote-section" style="display: none;">
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">누가 한 말인가요?</label>
+            <input type="text" id="quotes-author" placeholder="사람 이름 (예: 아인슈타인)" style="width: 100%;" />
+          </div>
+
+          <div id="quotes-content" style="display: none;">
+            <div style="background: var(--primary-light); padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem;">
+              <p style="font-size: 13px; color: var(--text-light); margin: 0;" id="quotes-info"></p>
+            </div>
+            <textarea id="quotes-text" placeholder="좋은 문구를 입력하세요" style="width: 100%; height: 120px; resize: vertical; margin-bottom: 1rem;"></textarea>
+            <button class="detail-save-btn" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <div id="quotes-list" style="margin-top: 1.5rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 적용할 점 탭 -->
+      <div id="tab-apply" class="tab-content detail-tab" style="display: none;" data-type="apply">
+        <div style="display: grid; gap: 1.5rem;">
+          <div>
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">책 선택</label>
+            <select id="select-apply" class="detail-select" style="width: 100%;">
+              <option value="">-- 책을 선택해주세요 --</option>
+            </select>
+          </div>
+          <div id="apply-content" style="display: none;">
+            <div style="background: var(--primary-light); padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem;">
+              <p style="font-size: 13px; color: var(--text-light); margin: 0;" id="apply-book-info"></p>
+            </div>
+            <textarea id="apply-text" placeholder="적용할 점을 입력하세요" style="width: 100%; height: 120px; resize: vertical; margin-bottom: 1rem;"></textarea>
+            <button class="detail-save-btn" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <div id="apply-list" style="margin-top: 1.5rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 생각해볼 점 탭 -->
+      <div id="tab-thoughts" class="tab-content detail-tab" style="display: none;" data-type="thoughts">
+        <div style="display: grid; gap: 1.5rem;">
+          <div>
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">책 선택</label>
+            <select id="select-thoughts" class="detail-select" style="width: 100%;">
+              <option value="">-- 책을 선택해주세요 --</option>
+            </select>
+          </div>
+          <div id="thoughts-content" style="display: none;">
+            <div style="background: var(--primary-light); padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem;">
+              <p style="font-size: 13px; color: var(--text-light); margin: 0;" id="thoughts-book-info"></p>
+            </div>
+            <textarea id="thoughts-text" placeholder="생각해볼 점을 입력하세요" style="width: 100%; height: 120px; resize: vertical; margin-bottom: 1rem;"></textarea>
+            <button class="detail-save-btn" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <div id="thoughts-list" style="margin-top: 1.5rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 질문들 탭 -->
+      <div id="tab-questions" class="tab-content detail-tab" style="display: none;" data-type="questions">
+        <div style="display: grid; gap: 1.5rem;">
+          <div>
+            <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text-dark);">책 선택</label>
+            <select id="select-questions" class="detail-select" style="width: 100%;">
+              <option value="">-- 책을 선택해주세요 --</option>
+            </select>
+          </div>
+          <div id="questions-content" style="display: none;">
+            <div style="background: var(--primary-light); padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem;">
+              <p style="font-size: 13px; color: var(--text-light); margin: 0;" id="questions-book-info"></p>
+            </div>
+            <textarea id="questions-text" placeholder="질문들을 입력하세요" style="width: 100%; height: 120px; resize: vertical; margin-bottom: 1rem;"></textarea>
+            <button class="detail-save-btn" style="padding: 10px 16px; background: var(--primary-color); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer;">저장하기</button>
+            <div id="questions-list" style="margin-top: 1.5rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase (compat SDK: 빌드 도구 없이 script 태그로 바로 사용) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

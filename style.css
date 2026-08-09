@@ -1,0 +1,125 @@
+/* ===================== 기본 변수 (테마의 기본값) ===================== */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", Roboto, sans-serif;
+  --primary-color: #378ADD;
+  --primary-light: #f5f8fc;
+  --primary-border: #d0d0d0;
+  --bg-color: #ffffff;
+  --text-dark: #333;
+  --text-light: #888;
+  --accent-color: #378ADD;
+  --surface-1: #f7f8fa;
+  --surface-2: #ffffff;
+  --border: #e0e0e0;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-color);
+  color: var(--text-dark);
+}
+
+body, #app-root { background: var(--bg-color); }
+
+input, textarea, select, button {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-dark);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+/* ===================== 로그인 화면 ===================== */
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light, #f5f8fc);
+  padding: 1rem;
+}
+
+.auth-box {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  padding: 2.5rem 2rem;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+
+.auth-title { font-size: 22px; margin: 0 0 0.5rem; }
+.auth-sub { font-size: 13px; color: #888; margin: 0 0 1.5rem; }
+
+.auth-form { display: grid; gap: 10px; }
+.auth-form input { width: 100%; }
+
+.auth-btn {
+  margin-top: 4px;
+  padding: 10px;
+  background: #378ADD;
+  color: white;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.auth-error { color: #ff6b6b; font-size: 12px; min-height: 16px; margin: 4px 0 0; text-align: left; }
+.auth-switch { font-size: 13px; color: #888; margin-top: 1.25rem; }
+.auth-switch a { color: #378ADD; text-decoration: none; }
+
+/* ===================== 상단 바 ===================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 0.5px solid var(--border);
+  background: var(--surface-2);
+  position: sticky;
+  top: 0;
+  z-index: 500;
+}
+
+.topbar-title { font-size: 16px; font-weight: 600; }
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.user-email { font-size: 12px; color: var(--text-light); }
+
+.icon-btn {
+  padding: 6px 10px;
+  border: 0.5px solid var(--border);
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ===================== 탭 ===================== */
+.tab-btn.active {
+  border-bottom-color: var(--primary-color) !important;
+  color: var(--text-dark) !important;
+}
+
+button[type="submit"], .detail-save-btn {
+  background: var(--primary-color) !important;
+}
+
+.primary-accent { color: var(--primary-color); }

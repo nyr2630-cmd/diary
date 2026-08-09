@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // books, diaries, ideas, details 컬렉션 공통 규칙
+    // 로그인한 사용자 본인이 만든(ownerUid 일치) 문서만 읽고 쓸 수 있습니다.
+    match /{collection}/{docId} {
+      allow read, update, delete: if request.auth != null
+                                    && resource.data.ownerUid == request.auth.uid;
+      allow create: if request.auth != null
+                     && request.resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}
