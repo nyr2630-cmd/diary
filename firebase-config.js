@@ -11,10 +11,10 @@
 // (firestore.rules, storage.rules 파일 참고)
 // ============================================================
 const firebaseConfig = {
-  apiKey: "여기에_API_KEY_붙여넣기",
-  authDomain: "여기에_PROJECT_ID.firebaseapp.com",
-  projectId: "여기에_PROJECT_ID",
-  storageBucket: "여기에_PROJECT_ID.appspot.com",
-  messagingSenderId: "여기에_SENDER_ID",
-  appId: "여기에_APP_ID"
+  apiKey: "AIzaSyDFPUVOO8Scm8wC5pd34lHTzE8dXv_w1S4",
+  authDomain: "diary-yerim.firebaseapp.com",
+  projectId: "diary-yerim",
+  storageBucket: "diary-yerim.firebasestorage.app",
+  messagingSenderId: "145545867429",
+  appId: "1:145545867429:web:e23947280ea47a12d49d4c"
 };

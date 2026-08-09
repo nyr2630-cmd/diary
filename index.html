@@ -99,8 +99,7 @@
     <div style="padding: 1rem;">
       <!-- 탭 네비게이션 -->
       <div style="display: flex; gap: 8px; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--border); overflow-x: auto; padding-bottom: 0;">
-        <button class="tab-btn active" data-tab="books" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid var(--primary-color); color: var(--text-dark); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">📚 책 추가</button>
-        <button class="tab-btn" data-tab="library" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">내 책장</button>
+        <button class="tab-btn active" data-tab="library" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid var(--primary-color); color: var(--text-dark); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">내 책장</button>
         <button class="tab-btn" data-tab="diary" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">📔 일기</button>
         <button class="tab-btn" data-tab="ideas" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">💡 아이디어</button>
         <button class="tab-btn" data-tab="quotes" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">✨ 좋은 문구</button>
@@ -109,8 +108,8 @@
         <button class="tab-btn" data-tab="questions" style="padding: 12px 16px; border: none; background: none; border-bottom: 2px solid transparent; color: var(--text-light); font-weight: 500; cursor: pointer; white-space: nowrap; font-size: 14px;">❓ 질문들</button>
       </div>
 
-      <!-- 책 추가 탭 -->
-      <div id="tab-books" class="tab-content" style="display: block;">
+      <!-- 책 추가 탭: 상단 탭에는 없고, '내 책장'의 [책 추가] 버튼으로만 진입 -->
+      <div id="tab-books" class="tab-content" style="display: none;">
         <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem; color: var(--text-dark);">새 책 추가하기</h2>
         <form id="bookForm" style="display: grid; gap: 12px;">
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -119,7 +118,29 @@
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <input type="text" id="publisher" placeholder="출판사" style="width: 100%;" />
-            <input type="text" id="category" placeholder="카테고리/장르" style="width: 100%;" />
+            <select id="category" style="width: 100%;">
+              <option value="">카테고리 선택</option>
+              <option value="가정/생활">가정/생활</option>
+              <option value="건강">건강</option>
+              <option value="경제/경영">경제/경영</option>
+              <option value="과학/공학">과학/공학</option>
+              <option value="교사/수업">교사/수업</option>
+              <option value="기술/공학">기술/공학</option>
+              <option value="만화">만화</option>
+              <option value="소설">소설</option>
+              <option value="시/에세이">시/에세이</option>
+              <option value="아동">아동</option>
+              <option value="여행/기행">여행/기행</option>
+              <option value="역사/문화">역사/문화</option>
+              <option value="예술">예술</option>
+              <option value="요리">요리</option>
+              <option value="유아">유아</option>
+              <option value="인문">인문</option>
+              <option value="자기계발">자기계발</option>
+              <option value="정치/사회">정치/사회</option>
+              <option value="종교">종교</option>
+              <option value="기타">기타</option>
+            </select>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <input type="date" id="startDate" style="width: 100%;" />
@@ -141,7 +162,8 @@
             </select>
           </div>
           <textarea id="memo" placeholder="감상평" style="width: 100%; height: 80px; resize: vertical;"></textarea>
-          <div>
+          <!-- 📸 사진 업로드: Firebase Storage(Blaze 요금제) 설정 후 아래 style="display:none"를 지우면 바로 사용 가능 -->
+          <div style="display:none;">
             <label style="display: block; font-size: 13px; color: var(--text-light); margin-bottom: 0.5rem;">📸 사진 추가</label>
             <input type="file" id="bookPhoto" accept="image/*" style="width: 100%;" />
             <div id="bookPhotoPreview" style="margin-top: 0.5rem;"></div>
@@ -151,7 +173,7 @@
       </div>
 
       <!-- 내 책장 탭 -->
-      <div id="tab-library" class="tab-content" style="display: none;">
+      <div id="tab-library" class="tab-content" style="display: block;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
           <h2 style="font-size: 18px; font-weight: 500; margin: 0; color: var(--text-dark);">내 책장</h2>
           <div style="display: flex; gap: 8px;">
@@ -189,7 +211,8 @@
         <form id="diaryForm" style="display: grid; gap: 12px;">
           <input type="date" id="diaryDate" style="width: 100%;" />
           <textarea id="diaryContent" placeholder="오늘의 일상을 기록해보세요..." style="width: 100%; height: 150px; resize: vertical;"></textarea>
-          <div>
+          <!-- 📸 사진 업로드: Firebase Storage(Blaze 요금제) 설정 후 아래 style="display:none"를 지우면 바로 사용 가능 -->
+          <div style="display:none;">
             <label style="display: block; font-size: 13px; color: var(--text-light); margin-bottom: 0.5rem;">📸 사진 추가</label>
             <input type="file" id="diaryPhoto" accept="image/*" style="width: 100%;" />
             <div id="diaryPhotoPreview" style="margin-top: 0.5rem;"></div>
@@ -219,7 +242,8 @@
             <option value="개인성장">🌱 개인성장</option>
             <option value="기타">📝 기타</option>
           </select>
-          <div>
+          <!-- 📸 사진 업로드: Firebase Storage(Blaze 요금제) 설정 후 아래 style="display:none"를 지우면 바로 사용 가능 -->
+          <div style="display:none;">
             <label style="display: block; font-size: 13px; color: var(--text-light); margin-bottom: 0.5rem;">📸 사진 추가</label>
             <input type="file" id="ideaPhoto" accept="image/*" style="width: 100%;" />
             <div id="ideaPhotoPreview" style="margin-top: 0.5rem;"></div>

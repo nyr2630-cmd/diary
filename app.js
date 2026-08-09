@@ -238,16 +238,7 @@ document.getElementById('resetDataBtn').addEventListener('click', async () => {
 // ============================================================
 document.querySelectorAll('.tab-btn').forEach((btn) => {
   btn.addEventListener('click', function () {
-    const tabName = this.dataset.tab;
-    document.querySelectorAll('.tab-content').forEach((tab) => (tab.style.display = 'none'));
-    document.getElementById('tab-' + tabName).style.display = 'block';
-    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-    this.classList.add('active');
-
-    if (tabName === 'library') renderBooks();
-    if (tabName === 'diary') renderDiaries();
-    if (tabName === 'ideas') renderIdeas();
-    if (['quotes', 'apply', 'thoughts', 'questions'].includes(tabName)) updateAllDetailSelects();
+    showTab(this.dataset.tab);
   });
 });
 
@@ -279,6 +270,8 @@ document.getElementById('bookForm').addEventListener('submit', async function (e
     this.reset();
     document.getElementById('bookPhotoPreview').innerHTML = '';
     alert('책이 추가되었습니다!');
+    showTab('library');
+    window.scrollTo(0, 0);
   } catch (err) {
     alert('저장 중 오류가 발생했습니다: ' + err.message);
   } finally {
@@ -287,8 +280,22 @@ document.getElementById('bookForm').addEventListener('submit', async function (e
   }
 });
 
+function showTab(tabName) {
+  document.querySelectorAll('.tab-content').forEach((tab) => (tab.style.display = 'none'));
+  document.getElementById('tab-' + tabName).style.display = 'block';
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+  const navBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+  if (navBtn) navBtn.classList.add('active');
+
+  if (tabName === 'library') renderBooks();
+  if (tabName === 'diary') renderDiaries();
+  if (tabName === 'ideas') renderIdeas();
+  if (['quotes', 'apply', 'thoughts', 'questions'].includes(tabName)) updateAllDetailSelects();
+}
+
+// '책 추가' 탭은 상단 메뉴에 없고, 내 책장의 [책 추가] 버튼으로만 들어갑니다.
 document.getElementById('addBookBtn').addEventListener('click', () => {
-  document.querySelector('[data-tab="books"]').click();
+  showTab('books');
   window.scrollTo(0, 0);
 });
 
