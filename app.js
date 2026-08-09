@@ -663,6 +663,7 @@ function quoteLabel(q) {
   } else {
     const names = { quote: '💬 명언', article: '📰 기사', movie: '🎬 영화', other: '📝 기타' };
     source = names[q.sourceType] || '📝 기타';
+    if (q.sourceType === 'movie' && q.movieTitle) source += ` · ${q.movieTitle}`;
     if (q.author) source += ` · ${q.author}`;
   }
   const preview = (q.text || '').length > 24 ? q.text.slice(0, 24) + '…' : (q.text || '');
@@ -728,19 +729,23 @@ function updateAllDetailSelects() {
 document.getElementById('select-quotes-source').addEventListener('change', function () {
   const bookSection = document.getElementById('quotes-book-section');
   const quoteSection = document.getElementById('quotes-quote-section');
+  const movieTitleSection = document.getElementById('quotes-movie-title-section');
   const contentDiv = document.getElementById('quotes-content');
 
   if (this.value === 'book') {
     bookSection.style.display = 'block';
     quoteSection.style.display = 'none';
+    movieTitleSection.style.display = 'none';
     contentDiv.style.display = 'none';
   } else if (this.value === '') {
     bookSection.style.display = 'none';
     quoteSection.style.display = 'none';
+    movieTitleSection.style.display = 'none';
     contentDiv.style.display = 'none';
   } else {
     bookSection.style.display = 'none';
     quoteSection.style.display = 'block';
+    movieTitleSection.style.display = this.value === 'movie' ? 'block' : 'none';
     document.getElementById('quotes-info').textContent = this.options[this.selectedIndex].text;
     contentDiv.style.display = 'block';
     renderDetailList('quotes', null);
@@ -858,6 +863,7 @@ document.querySelectorAll('.detail-save-btn').forEach((btn) => {
       linkId: linkId || null,
       sourceType: sourceType || null,
       author: (type === 'quotes' && sourceType && sourceType !== 'book') ? (document.getElementById('quotes-author')?.value || '') : null,
+      movieTitle: (type === 'quotes' && sourceType === 'movie') ? (document.getElementById('quotes-movie-title')?.value || '') : null,
       text
     };
 
@@ -879,6 +885,8 @@ document.querySelectorAll('.detail-save-btn').forEach((btn) => {
       if (type === 'quotes' && sourceType !== 'book') {
         const authorInput = document.getElementById('quotes-author');
         if (authorInput) authorInput.value = '';
+        const movieTitleInput = document.getElementById('quotes-movie-title');
+        if (movieTitleInput) movieTitleInput.value = '';
       }
       cancelDetailEdit(type);
     } catch (err) {
@@ -904,6 +912,10 @@ function editDetail(type, id) {
   if (type === 'quotes' && entry.sourceType && entry.sourceType !== 'book') {
     const authorInput = document.getElementById('quotes-author');
     if (authorInput) authorInput.value = entry.author || '';
+    if (entry.sourceType === 'movie') {
+      const movieTitleInput = document.getElementById('quotes-movie-title');
+      if (movieTitleInput) movieTitleInput.value = entry.movieTitle || '';
+    }
   }
   const detailDiv = document.querySelector(`.detail-tab[data-type="${type}"]`);
   detailDiv.querySelector('.detail-save-btn').textContent = '수정 완료';
@@ -944,6 +956,7 @@ function renderDetailList(type, linkId, questionsSourceType) {
     sorted.map((entry) => `
       <div style="background: var(--primary-light); padding: 0.75rem; border-radius: 8px; margin-bottom: 0.75rem; border-left: 3px solid var(--primary-color);">
         <p style="font-size: 13px; color: var(--text-dark); margin: 0 0 0.5rem; white-space: pre-wrap;">${escapeHtml(entry.text)}</p>
+        ${entry.movieTitle ? `<p style="font-size: 12px; color: var(--text-light); margin: 0 0 0.5rem;">🎬 ${escapeHtml(entry.movieTitle)}</p>` : ''}
         ${entry.author ? `<p style="font-size: 12px; color: var(--text-light); margin: 0 0 0.5rem;">- ${escapeHtml(entry.author)}</p>` : ''}
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 11px; color: var(--text-light);">${entry.createdAtLabel || ''}</span>
