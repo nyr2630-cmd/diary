@@ -1043,3 +1043,10 @@ function escapeHtml(str) {
 setupPhotoPreview('bookPhoto', 'bookPhotoPreview');
 setupPhotoPreview('diaryPhoto', 'diaryPhotoPreview');
 setupPhotoPreview('ideaPhoto', 'ideaPhotoPreview');
+
+// 홈 화면 설치(PWA)를 위한 서비스워커 등록
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
