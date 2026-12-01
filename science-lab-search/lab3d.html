@@ -1,0 +1,324 @@
+<title>과학실 교구 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday school tool, calm and practical
+   IDEA the lab's own furniture plan: blue glass cabinets, white island, wood floor
+   PICTURE live 3D dollhouse of 과학2실 + 준비실; the found 칸 glows orange with a pin
+   COLOUR white ground, lab-cabinet blue #2f6fb0, wood floor, signal orange #ff6a1a
+   TYPE Noto Sans KR 800 title + Noto Sans KR text
+   LAYOUT laptop: title+search across top, results column left, 3D fills the rest; phone: title, 3D, results */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181d);--ink:light-dark(#17202b,#e9edf2);--muted:light-dark(#5d6876,#9aa5b3);--line:light-dark(#dde3ea,#2c333d);--panel:light-dark(#f4f7fa,#1d2229);--blue:light-dark(#2f6fb0,#7fb3ea);--blue-soft:light-dark(#e3eef9,#22344a);--hot:#ff6a1a;--hot-soft:light-dark(#fff0e6,#3a2516);--scene:light-dark(#e9eef3,#20262e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+header{padding:14px max(4vw,16px,env(safe-area-inset-right,0px)) 12px max(4vw,16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.search{flex:1 1 320px;display:flex;gap:8px}
+#q{flex:1;font:inherit;font-size:17px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);outline:none}
+#q:focus{border-color:var(--blue)}
+.app{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
+aside{border-right:1px solid var(--line);overflow-y:auto;padding:14px 16px 24px;background:var(--panel)}
+.stage{position:relative;background:var(--scene);min-height:360px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.views{position:absolute;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.views button{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px}
+.views button:hover{border-color:var(--blue)}
+.info{position:absolute;left:12px;bottom:12px;right:12px;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.info b{font-size:17px}
+.hint{position:absolute;left:12px;top:12px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 10px;border-radius:8px}
+.status{font-size:13px;color:var(--muted);margin:0 0 10px}
+.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.card:hover{border-color:var(--blue)}
+.card.on{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot-soft)}
+.nm{font-weight:700;font-size:16px}
+.where{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.room{background:var(--blue-soft);color:var(--blue);font-weight:700;border-radius:7px;padding:2px 9px;font-size:14px}
+.loc{background:var(--hot-soft);color:#c2410c;font-weight:700;border-radius:7px;padding:2px 9px;font-size:14px;white-space:nowrap}
+:root[data-theme=dark] .loc{color:#ffab76}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .loc{color:#ffab76}}
+.qty{color:var(--muted);font-size:14px;white-space:nowrap}
+mark{background:#ffe08a;color:#17202b;border-radius:3px}
+.legend{margin-top:18px;font-size:13px;color:var(--muted);line-height:1.7}
+.legend h2{font-size:14px;color:var(--ink);margin:0 0 4px}
+@media(max-width:520px){.hint{display:none}}
+@media(max-width:760px){body{display:block;height:auto}html{height:auto}.app{display:flex;flex-direction:column}.stage{height:58svh;order:1}aside{order:2;border-right:0;overflow:visible}.info{max-width:none}}
+</style>
+
+<header>
+  <div>
+    <h1>과학실 교구 3D 위치</h1>
+    <div class="sub">과학2실 · 준비실 도면 기준 시범판 · 교구 목록과 칸 번호는 예시입니다</div>
+  </div>
+  <form class="search" id="f">
+    <input id="q" type="search" placeholder="교구 이름 (예: 현미경, 비커, 자석)" autocomplete="off" aria-label="교구 검색">
+  </form>
+</header>
+
+<div class="app">
+  <aside>
+    <p class="status" id="status">교구 이름을 검색하거나 3D 화면의 칸을 눌러 보세요.</p>
+    <div id="list"></div>
+    <div class="legend">
+      <h2>칸 번호 읽는 법 (예시)</h2>
+      장 기호 + 칸 번호. 예) <b>D-1</b> = D장 왼쪽 위 첫 칸.<br>
+      칸은 정면에서 보아 왼쪽→오른쪽, 위→아래 순서입니다.<br>
+      A·B·C 창가 하부장 / D·E·F 유리 수납장 / G 싱크대 하부장 / H 준비대 서랍 / I 시약장 / J 칸막이 선반
+    </div>
+  </aside>
+  <div class="stage" id="stage">
+    <div class="hint">끌어서 돌리기 · 두 손가락/휠로 확대</div>
+    <div class="views">
+      <button type="button" data-v="all">전체</button>
+      <button type="button" data-v="lab">과학2실</button>
+      <button type="button" data-v="prep">준비실</button>
+    </div>
+    <div class="info" id="info" hidden></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// ---------- 배치 (단위: m, 도면 왼쪽 위 모서리 기준. x=오른쪽, z=아래쪽) ----------
+const ROOMS = [
+  {name:'과학2실', x0:0, z0:0, x1:13.515, z1:7.109, floor:'#c99566'},
+  {name:'준비실', x0:13.515, z0:0, x1:17.805, z1:7.109, floor:'#b9875a'},
+];
+// face: 앞면이 향하는 방향 (S=도면 아래, N=위, E=오른쪽, W=왼쪽)
+const UNITS = [
+  {code:'A', room:'과학2실', name:'창가 하부장', x:2.23,  z:0.3,  w:3.5,  d:.45, h:.9,  face:'S', cols:4, rows:2, style:'door'},
+  {code:'B', room:'과학2실', name:'창가 하부장', x:6.43,  z:0.3,  w:3.59, d:.45, h:.9,  face:'S', cols:4, rows:2, style:'door'},
+  {code:'C', room:'과학2실', name:'창가 하부장', x:10.575,z:0.3,  w:3.6,  d:.45, h:.9,  face:'S', cols:4, rows:2, style:'door'},
+  {code:'D', room:'과학2실', name:'유리 수납장', x:2.325, z:6.83, w:3.75, d:.45, h:2.1, face:'N', cols:4, rows:4, style:'glass'},
+  {code:'E', room:'과학2실', name:'유리 수납장', x:6.6,   z:6.83, w:3.8,  d:.45, h:2.1, face:'N', cols:4, rows:4, style:'glass'},
+  {code:'F', room:'과학2실', name:'유리 수납장', x:10.925,z:6.83, w:3.75, d:.45, h:2.1, face:'N', cols:4, rows:4, style:'glass'},
+  {code:'G', room:'준비실', name:'싱크대 하부장', x:13.94, z:2.1,  w:1.8,  d:.6,  h:.85, face:'E', cols:3, rows:1, style:'door', sink:true},
+  {code:'H', room:'준비실', name:'준비대 서랍',   x:15.45, z:3.3,  w:3.7,  d:.9,  h:.85, face:'W', cols:6, rows:3, style:'drawer'},
+  {code:'I', room:'준비실', name:'시약장',        x:17.43, z:1.0,  w:1.2,  d:.5,  h:1.9, face:'W', cols:2, rows:4, style:'glass'},
+  {code:'J', room:'준비실', name:'칸막이 선반',   x:17.48, z:3.7,  w:2.4,  d:.4,  h:2.1, face:'W', cols:6, rows:7, style:'open'},
+];
+// ---------- 예시 교구 목록 (실제로는 구글 시트에서 읽어옴) ----------
+const ITEMS = [
+  ['비커 세트 (50·100·250mL)','과학2실','A-1',20],['삼각플라스크','과학2실','A-2',15],['눈금실린더','과학2실','A-3',12],['시험관대','과학2실','A-5',30],['시험관','과학2실','A-6',120],
+  ['알코올램프','과학2실','B-2',16],['삼발이·쇠그물','과학2실','B-4',16],['스탠드 세트','과학2실','B-6',12],['핀셋','과학2실','B-8',40],
+  ['직류 전원장치','과학2실','C-1',8],['전류계','과학2실','C-3',10],['전압계','과학2실','C-4',10],['집게 전선','과학2실','C-6',50],
+  ['광학현미경','과학2실','D-1',10],['해부현미경','과학2실','D-2',8],['프레파라트 표본 세트','과학2실','D-6',4],['슬라이드글라스·덮개유리','과학2실','D-9',5],
+  ['막대자석','과학2실','E-3',30],['말굽자석','과학2실','E-4',12],['용수철저울','과학2실','E-7',20],['역학수레','과학2실','E-11',6],
+  ['암석 표본 세트','과학2실','F-1',4],['광물 표본 세트','과학2실','F-2',4],['지구본','과학2실','F-5',3],['천체망원경','과학2실','F-6',2],['퇴적층 모형','과학2실','F-14',2],
+  ['세척솔','준비실','G-1',10],['고무장갑','준비실','G-2',20],
+  ['전자저울','준비실','H-1',4],['온도계','준비실','H-2',30],['pH 시험지','준비실','H-5',10],['리트머스 종이','준비실','H-8',10],['스포이트','준비실','H-12',50],['보안경','준비실','H-15',30],
+  ['묽은 염산','준비실','I-1',2],['수산화나트륨 수용액','준비실','I-3',2],['에탄올','준비실','I-5',3],['페놀프탈레인 용액','준비실','I-7',2],
+  ['고무마개 세트','준비실','J-1',3],['비커 (예비분)','준비실','J-3',24],['거름종이','준비실','J-8',10],['깔때기','준비실','J-15',12],['약숟가락','준비실','J-22',25],['페트리 접시','준비실','J-30',40],
+].map(([name,room,loc,qty])=>({name,room,loc,qty}));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().replace(/\s+/g,'');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOT = new THREE.Color('#ff6a1a');
+const FACE = {S:[0,1,0], N:[Math.PI,-1,0], E:[Math.PI/2,0,1], W:[-Math.PI/2,0,-1]}; // [회전, 앞방향 z, x]
+const FACE_VEC = f => f==='S'?new THREE.Vector3(0,0,1):f==='N'?new THREE.Vector3(0,0,-1):f==='E'?new THREE.Vector3(1,0,0):new THREE.Vector3(-1,0,0);
+const STYLE = {
+  glass:{body:'#4f86bf', slot:'#9cc3e6', ink:'#17406b'},
+  door:{body:'#e3e8ed', slot:'#f5f7f9', ink:'#4b5866'},
+  drawer:{body:'#eeeeea', slot:'#fbfbf8', ink:'#4b5866'},
+  open:{body:'#f2f1ec', slot:'#cfc6b6', ink:'#3d3528'},
+};
+
+// ---------- three.js 기본 ----------
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.48; controls.minDistance = 1.5; controls.maxDistance = 40;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, .85));
+const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(-6,14,10); scene.add(sun);
+
+const box = (w,h,d,color,x,y,z,parent=scene) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({color}));
+  m.position.set(x,y,z); parent.add(m); return m;
+};
+function label(text, {size=.5, bg='rgba(255,255,255,.92)', fg='#17202b', bold=700}={}){
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.font = `${bold} 56px "Noto Sans KR", sans-serif`;
+  const tw = Math.ceil(g.measureText(text).width) + 48;
+  c.width = tw; c.height = 84;
+  g.font = `${bold} 56px "Noto Sans KR", sans-serif`;
+  g.fillStyle = bg; g.beginPath(); g.roundRect ? g.roundRect(0,0,tw,84,22) : g.rect(0,0,tw,84); g.fill();
+  g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText(text, 24, 45);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, transparent:true}));
+  s.scale.set(size*tw/84, size, 1); s.renderOrder = 10; return s;
+}
+function slotTexture(num, bg, ink){
+  const c = document.createElement('canvas'); c.width = 128; c.height = 96;
+  const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0,0,128,96);
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 4; g.strokeRect(2,2,124,92);
+  g.fillStyle = ink; g.font = '700 40px "Noto Sans KR", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(num, 64, 50);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+
+const slots = {};   // 'B-7|과학2실' -> mesh
+const pickables = [];
+
+function build(){
+  // 바닥과 낮은 벽 (인형집처럼 위에서 들여다보기)
+  for (const r of ROOMS){
+    const w = r.x1-r.x0, d = r.z1-r.z0, cx = (r.x0+r.x1)/2, cz = (r.z0+r.z1)/2;
+    box(w,.06,d,r.floor,cx,-.03,cz);
+    const lb = label(r.name, {size:.75, bg:'rgba(23,32,43,.86)', fg:'#ffffff', bold:800});
+    lb.position.set(cx, 3.1, cz); scene.add(lb);
+  }
+  const wall = '#c9d0d8', T = .14, H = .35;
+  box(17.805+T, H, T, wall, 17.805/2, H/2, -T/2);
+  box(17.805+T, H, T, wall, 17.805/2, H/2, 7.109+T/2);
+  box(T, H, 7.109, wall, -T/2, H/2, 3.5545);
+  box(T, H, 7.109, wall, 17.805+T/2, H/2, 3.5545);
+  box(.2, 1.2, 5.6, '#b8c0c9', 13.515, .6, 2.85);          // 과학2실-준비실 칸막이벽 (아래쪽 문 자리 비움)
+  box(.05, 1.25, 2.6, '#1f2833', 13.39, 1.55, 3.0);         // 전자칠판
+  // 창문 (도면 위쪽 벽)
+  for (const x of [2.23, 6.43, 10.575, 15.7]) box(3.2, .9, .04, '#bfe0f5', x, 1.45, -.05);
+
+  // 학생 실험대 (왼쪽 무리) + 학생 책상 (가운데)
+  const table = (x,z,w,d,top='#d9e6f0',base='#f4f6f8') => { box(w,.04,d,top,x,.76,z); box(w*.9,.7,d*.8,base,x,.37,z); };
+  for (const x of [1.9,3.5]) for (const z of [1.5,2.9,4.3,5.7]) table(x,z,1.2,.9);
+  for (const x of [5.6,6.9,8.2,9.5]) for (const z of [1.5,2.2,2.9,4.3,5.0,5.7]) {
+    box(1.0,.04,.5,'#cfe0ee',x,.74,z); box(.06,.72,.4,'#9aa6b2',x-.42,.36,z); box(.06,.72,.4,'#9aa6b2',x+.42,.36,z);
+  }
+  table(11.9, 3.0, .8, 1.8, '#e6ecf1', '#ffffff');           // 교사용 실험대
+  box(.7,1.8,.7,'#a9b0b7',13.95,.9,3.75);                     // 냉장고
+  box(.6,1.0,.4,'#dfe3e7',15.6,1.0,6.6);                      // 문 옆 보관함 자리 표시
+
+  // 수납장 + 칸
+  for (const u of UNITS){
+    const st = STYLE[u.style], g = new THREE.Group();
+    const [rot] = FACE[u.face];
+    g.position.set(u.x, 0, u.z); g.rotation.y = rot; scene.add(g);
+    box(u.w, u.h, u.d, st.body, 0, u.h/2, 0, g);
+    if (u.sink){ box(.5,.03,.4,'#9aa3ab',-.45,u.h+.005,0,g); }
+    const m = .05, base = u.style==='glass' && u.h>2 ? .1 : .08;
+    const cw = (u.w-2*m)/u.cols, rh = (u.h-base-m)/u.rows;
+    for (let r=0; r<u.rows; r++) for (let c=0; c<u.cols; c++){
+      const n = r*u.cols + c + 1;
+      const mat = new THREE.MeshLambertMaterial({map:slotTexture(n, st.slot, st.ink), emissive:0x000000});
+      const s = new THREE.Mesh(new THREE.BoxGeometry(cw-.03, rh-.03, .02), mat);
+      s.position.set(-u.w/2+m+cw*(c+.5), u.h-m-rh*(r+.5), u.d/2+.012);
+      s.userData = {unit:u, n, key:`${u.code}-${n}|${u.room}`};
+      g.add(s); slots[s.userData.key] = s; pickables.push(s);
+    }
+    const lb = label(`${u.code} ${u.name}`, {size:.26});
+    lb.position.set(0, u.h+.3, 0); g.add(lb);
+  }
+}
+
+// 핀 (찾은 칸 위에 떠 있는 표시)
+const pin = new THREE.Group();
+{
+  const mat = new THREE.MeshLambertMaterial({color:HOT, emissive:HOT, emissiveIntensity:.35});
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(.12,.32,20), mat); cone.rotation.x = Math.PI; cone.position.y = .16;
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(.16,20,16), mat); ball.position.y = .44;
+  pin.add(cone, ball); pin.visible = false; scene.add(pin);
+}
+
+// ---------- 카메라 이동 ----------
+let fly = null;
+function flyTo(pos, target){
+  if (reduce){ camera.position.copy(pos); controls.target.copy(target); return; }
+  fly = {p0:camera.position.clone(), t0:controls.target.clone(), p1:pos, t1:target, start:performance.now(), dur:900};
+}
+const VIEWS = {
+  all:[new THREE.Vector3(8.9,15,16.5), new THREE.Vector3(8.9,0,3.4)],
+  lab:[new THREE.Vector3(6.8,11,13), new THREE.Vector3(6.8,0,3.5)],
+  prep:[new THREE.Vector3(11.6,6.5,9.5), new THREE.Vector3(15.7,.4,3.4)],
+};
+
+// ---------- 강조 ----------
+let lit = [], focus = null;
+function clearLit(){ for (const s of lit) s.material.emissive.setHex(0x000000); lit = []; focus = null; pin.visible = false; }
+function light(keys, focusKey){
+  clearLit();
+  for (const k of keys){ const s = slots[k]; if (!s) continue; s.material.emissive.copy(HOT); s.material.emissiveIntensity = .45; lit.push(s); }
+  const s = slots[focusKey]; if (!s) return;
+  focus = s;
+  const p = new THREE.Vector3(); s.getWorldPosition(p);
+  const u = s.userData.unit, nrm = FACE_VEC(u.face);
+  pin.position.set(p.x + nrm.x*.25, p.y + .25, p.z + nrm.z*.25); pin.userData.y = pin.position.y; pin.visible = true;
+  const side = new THREE.Vector3(-nrm.z, 0, nrm.x);
+  flyTo(p.clone().add(nrm.clone().multiplyScalar(4.6)).add(side.multiplyScalar(1.2)).add(new THREE.Vector3(0,1.8,0)), p);
+}
+
+// ---------- 검색 / 목록 ----------
+let current = [], picked = -1;
+function highlight(text, q){
+  if (!q) return esc(text);
+  const pat = q.split('').map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s*');
+  return esc(text).replace(new RegExp('('+pat+')','gi'),'<mark>$1</mark>');
+}
+function render(){
+  const q = $('q').value.trim(), nq = norm(q);
+  current = nq ? ITEMS.filter(it => norm(it.name).includes(nq)) : [];
+  if (!nq){ $('status').textContent = '교구 이름을 검색하거나 3D 화면의 칸을 눌러 보세요.'; $('list').innerHTML = ''; clearLit(); $('info').hidden = true; return; }
+  $('status').textContent = current.length ? `${current.length}건 찾음 · 누르면 그 칸으로 이동합니다` : `'${q}'에 해당하는 교구가 없습니다.`;
+  $('list').innerHTML = current.map((it,i)=>`
+    <button type="button" class="card${i===picked?' on':''}" data-i="${i}">
+      <div class="nm">${highlight(it.name,q)}</div>
+      <div class="where"><span class="room">${esc(it.room)}</span><span class="loc">${esc(it.loc)}번 칸</span><span class="qty">수량 ${esc(it.qty)}</span></div>
+    </button>`).join('');
+}
+function choose(i){
+  picked = i; render();
+  const it = current[i]; if (!it) return;
+  light(current.map(x=>`${x.loc}|${x.room}`), `${it.loc}|${it.room}`);
+  showInfo(it.room, it.loc);
+}
+function showInfo(room, loc){
+  const [code, n] = loc.split('-'); const u = UNITS.find(x=>x.code===code && x.room===room);
+  const inside = ITEMS.filter(x=>x.room===room && x.loc===loc);
+  $('info').hidden = false;
+  $('info').innerHTML = `<b>${esc(room)} · ${esc(loc)}번 칸</b> <span class="qty">${u?esc(u.name):''} ${u?`${Math.ceil(n/u.cols)}단 ${(n-1)%u.cols+1}번째`:''}</span><br>` +
+    (inside.length ? inside.map(x=>`${esc(x.name)} <span class="qty">${esc(x.qty)}개</span>`).join(' · ') : '<span class="qty">등록된 교구가 없습니다.</span>');
+}
+$('q').addEventListener('input', ()=>{ picked = -1; render(); if (current.length===1) choose(0); });
+$('f').addEventListener('submit', e=>{ e.preventDefault(); if (current.length) choose(0); $('q').blur(); });
+$('list').addEventListener('click', e=>{ const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
+document.querySelector('.views').addEventListener('click', e=>{ const b = e.target.closest('button'); if (b) flyTo(...VIEWS[b.dataset.v].map(v=>v.clone())); });
+
+// 칸 누르기
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e=>{ down = [e.clientX,e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e=>{
+  if (!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(pickables)[0]; if (!hit) return;
+  const d = hit.object.userData, loc = `${d.unit.code}-${d.n}`;
+  light([d.key], d.key); showInfo(d.unit.room, loc);
+});
+
+// ---------- 크기 / 반복 ----------
+const ro = new ResizeObserver(()=>{ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); });
+ro.observe(stage);
+function tick(t){
+  if (fly){
+    const k = Math.min(1,(t-fly.start)/fly.dur), e = k<.5 ? 2*k*k : 1-((-2*k+2)**2)/2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
+    if (k>=1) fly = null;
+  }
+  if (focus && !reduce){ focus.material.emissiveIntensity = .55 + .35*Math.sin(t/160); pin.position.y = pin.userData.y + .06*Math.sin(t/260); }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(tick);
+}
+camera.position.copy(VIEWS.all[0]); controls.target.copy(VIEWS.all[1]);
+const start = ()=>{ build(); requestAnimationFrame(tick); $('q').value = '현미경'; render(); choose(0); };
+(document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 56px "Noto Sans KR"'), document.fonts.load('800 56px "Noto Sans KR"')]).catch(()=>{}) : Promise.resolve()).then(start);
+}
+</script>
